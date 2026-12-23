@@ -4,6 +4,7 @@ import type { CSSProperties, MouseEvent, PointerEvent } from 'react'
 import type { ChoiceRecord, GameState, Side } from '../types/game'
 import { playSound } from '../engine/sound'
 import SoundHeader from './SoundHeader'
+import ClubLogo from './ClubLogo'
 import './runner.css'
 
 type Props = {
@@ -181,7 +182,10 @@ export default function PixelRunner({ state, onChoose, onComplete, onReturn }: P
       )}
       <header className="runner-hud" style={{ borderColor: path.accentHex }}>
         <div className="runner-heading-row">
-          <div><p className="club-label" style={{ color: path.accentHex }}>Health Path</p>
+          <div><div className="runner-brand-line">
+            <p className="club-label" style={{ color: path.accentHex }}>Health Path</p>
+            <ClubLogo className="runner-club-logo" />
+          </div>
             <h1 ref={heading} tabIndex={-1}>{path.title}</h1></div>
           <div className="runner-actions">
             <SoundHeader inline />

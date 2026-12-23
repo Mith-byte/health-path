@@ -4,6 +4,7 @@ import { DISEASE_PATHS } from '../data/paths'
 import { shuffle } from '../engine/shuffle'
 import { playSound } from '../engine/sound'
 import PixelMark from './PixelMark'
+import ClubLogo from './ClubLogo'
 import type { DiseasePath } from '../types/game'
 import './selector.css'
 
@@ -165,6 +166,7 @@ export default function PathSelector({ onSelect }: { onSelect: (path: DiseasePat
         <button className="reshuffle-button shuffle-button" type="button" onClick={reshuffle}>Kapıları Yeniden Karıştır</button>
         <p className="sr-only" role="status">{announcement}</p>
       </section>
+      <div className="selector-club-logo"><ClubLogo /></div>
     </main>
   )
 }

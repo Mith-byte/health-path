@@ -1,0 +1,30 @@
+.club-logo {
+  position: relative;
+  display: block;
+  flex: 0 0 auto;
+  width: 132px;
+  aspect-ratio: 2.45 / 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.club-logo img {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: auto;
+  transform: translateY(-50%);
+  filter: brightness(0) invert(1);
+  opacity: .9;
+  pointer-events: none;
+}
+.selector-shell { display: flex; flex-direction: column; }
+.selector-club-logo {
+  display: flex;
+  justify-content: center;
+  margin-top: auto;
+  padding-top: 14px;
+}
+.runner-brand-line { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.runner-brand-line .club-label { margin: 0; }
+.runner-club-logo { width: 96px; }

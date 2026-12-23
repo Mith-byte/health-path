@@ -29,6 +29,11 @@ try {
   const page = await context.newPage()
   const base = 'http://127.0.0.1:4173/'
   async function checkLayout() {
+    if (await page.locator('.selector-shell, .runner-interaction').count()) {
+      const logo = page.locator('.club-logo img')
+      assert.equal(await logo.count(), 1)
+      await logo.evaluate((image) => image.decode())
+    }
     const layout = await page.evaluate(() => ({
       width: document.documentElement.clientWidth,
       scrollWidth: document.documentElement.scrollWidth,
@@ -36,10 +41,18 @@ try {
         const rect = button.getBoundingClientRect()
         return rect.width > 0 && rect.height > 0 && (rect.width < 44 || rect.height < 44)
       }).map((button) => button.textContent?.trim()),
+      logoOverlap: [...document.querySelectorAll('.club-logo')].some((logo) => {
+        const a = logo.getBoundingClientRect()
+        return [...document.querySelectorAll('button')].some((button) => {
+          const b = button.getBoundingClientRect()
+          return b.width > 0 && b.height > 0 && a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top
+        })
+      }),
     }))
     assert.equal(layout.width, 360)
     assert.ok(layout.scrollWidth <= 360, `Yatay taşma: ${layout.scrollWidth}`)
     assert.deepEqual(layout.small, [], 'Dokunma hedefi 44 pikselden küçük')
+    assert.equal(layout.logoOverlap, false, 'Kulüp logosu bir düğmeyle çakışıyor')
   }
   async function tapCenter(selector) {
     const box = await page.locator(selector).boundingBox()
