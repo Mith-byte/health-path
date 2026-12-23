@@ -1,0 +1,51 @@
+.encounter-shell {
+  width: min(100%, 680px);
+  margin: 0 auto;
+  padding: 20px 14px 30px;
+  flex: 1;
+}
+.encounter-panel, .summary-card {
+  border: 3px solid #729385;
+  background: #214844;
+  padding: 16px;
+  box-shadow: 4px 4px 0 #102929;
+}
+.encounter-panel h1 {
+  font-size: clamp(25px, 6vw, 38px);
+  overflow-wrap: anywhere;
+  outline: none;
+}
+.encounter-wave {
+  display: block;
+  width: 100%;
+  margin: 16px 0;
+  border: 2px solid #729385;
+  image-rendering: pixelated;
+}
+.encounter-result {
+  margin: 0;
+  font-size: clamp(18px, 4.8vw, 26px);
+  line-height: 1.3;
+}
+.encounter-score { margin: 10px 0 6px; font: 700 16px/1.4 ui-monospace, monospace; }
+.score-explanation { margin: 10px 0 16px; color: #c5dbca; font-size: 13px; line-height: 1.5; }
+.encounter-panel .warning-note { margin-bottom: 0; }
+.summary-card { margin-top: 18px; }
+.summary-card h2 { margin: 0 0 8px; font: 700 22px/1.3 ui-monospace, monospace; color: #f2ce83; }
+.summary-card > p { margin: 0 0 12px; }
+.choice-list { display: grid; gap: 10px; padding: 0; margin: 12px 0 18px; list-style: none; }
+.choice-list li { padding: 12px; background: #173c3b; border-left: 3px solid #729385; }
+.choice-heading { display: flex; justify-content: space-between; gap: 10px; }
+.choice-heading span { flex: 0 0 auto; font: 700 14px/1.5 ui-monospace, monospace; color: #f2ce83; }
+.choice-list p { margin: 5px 0 0; color: #d7e4d6; font-size: 14px; line-height: 1.5; }
+.summary-actions { display: flex; flex-direction: column; gap: 10px; }
+.summary-actions button:first-child { background: #f2ce83; border-color: #f2ce83; color: #102929; }
+.summary-actions button:first-child:hover { background: #ffe0a0; }
+.copy-status { margin-top: 12px !important; font-size: 13px; color: #c5dbca; }
+.copy-status:empty { display: none; }
+.manual-summary { width: 100%; min-height: 150px; padding: 10px; border: 2px solid #729385; background: #173c3b; color: #f5ebd1; }
+@media (min-width: 700px) {
+  .encounter-shell { padding: 32px 20px; }
+  .encounter-panel, .summary-card { padding: 24px; }
+  .summary-actions { flex-direction: row; flex-wrap: wrap; }
+}

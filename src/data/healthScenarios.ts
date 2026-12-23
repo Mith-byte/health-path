@@ -1,0 +1,40 @@
+import { scenario as s } from './scenario'
+
+export const healthScenarios = {
+  'tip-2-diyabet-hipoglisemi': [
+    s('Çok susuyor ve sık idrara çıkıyorsun.', 'Sağlık değerlendirmesi isterim', 'Belirtileri önemsemem', 'Bu belirtiler değerlendirme gerektirebilir.', 'Beklemek tanı ve bakımın gecikmesine yol açabilir.'),
+    s('Diyabet bakım planın var. İlaçlarını nasıl kullanırsın?', 'Planıma uyup sorunları ekibime sorarım', 'Dozları kendim değiştiririm', 'Tedavi kişisel bakım planına göre düzenlenir.', 'Kendi kendine doz değiştirmek risk yaratabilir.', -20),
+    s('Titreme ve terleme başladı, diyabetin var.', 'Mümkünse kan şekerimi ölçerim', 'Belirtileri yok sayarım', 'Ölçüm düşük şekeri fark etmeye yardımcı olur.', 'Düşük şeker hızla ağırlaşabilir.', -20),
+    s('Şekerin düşük, uyanık ve güvenle yutabiliyorsun.', 'Planıma uygun hızlı şeker alırım', 'Yemeden egzersiz yaparım', 'Hızlı etkili şeker düşük şekeri düzeltmeye yardımcı olur.', 'Egzersiz düşük şekeri ağırlaştırabilir.', -22),
+    s('Düşük şeker için müdahale ettin.', 'Planıma göre yeniden ölçerim', 'Düzeldiğini varsayıp kontrol etmem', 'Yeniden ölçüm toparlanmayı değerlendirmeye yardımcı olur.', 'Belirtilerin azalması tek başına yeterli olmayabilir.'),
+    s('Diyabetli biri bilincini kaybetti.', '112’yi arar, ağızdan bir şey vermem', 'Ağzına şekerli içecek dökerim', 'Bilinç kaybında ağızdan verilenler boğulmaya yol açabilir.', 'Bilinçsiz kişiye içecek vermek tehlikelidir.', -22),
+    s('Öğün ve ilaç düzenin değişecek.', 'Bakım ekibime danışarak planlarım', 'İlaçları rastgele ayarlarım', 'Öğün değişiklikleri ilaçlarla birlikte değerlendirilmelidir.', 'Rastgele değişiklikler şeker dengesini etkileyebilir.'),
+    s('Ayaklarında yeni bir yara fark ettin.', 'Sağlık ekibime haber veririm', 'İyileşmesini bekleyip önemsemem', 'Diyabette ayak yaraları erken değerlendirilmelidir.', 'Gecikme enfeksiyon riskini artırabilir.'),
+    s('Hareket planı hazırlıyorsun.', 'Durumuma uygun düzenli hareket seçerim', 'Hazırlıksız aşırı egzersiz yaparım', 'Uygun hareket kan şekeri yönetimini destekler.', 'Bazı ilaçlarla yoğun hareket düşük şeker riskini artırabilir.'),
+    s('Düşük şeker atakların tekrarlıyor.', 'Kayıtlarımla sağlık ekibime başvururum', 'Tekrarlamasını önemsemem', 'Tekrarlayan ataklarda tedavi planı gözden geçirilmelidir.', 'Tekrarlayan düşük şeker ciddi risk oluşturabilir.', -20),
+  ],
+  'astim-akut-atak': [
+    s('Astım belirtilerin artmaya başladı.', 'Yazılı eylem planımı izlerim', 'Planımı yok sayarım', 'Kişisel eylem planı uygun adımları hatırlatır.', 'Belirtileri önemsememek yardımı geciktirebilir.'),
+    s('Dumanlı bir ortamda nefesin daralıyor.', 'Güvenliyse dumandan uzaklaşırım', 'Dumanlı yerde kalırım', 'Tetikleyiciden uzaklaşmak belirtileri azaltmaya yardımcı olabilir.', 'Duman solunum belirtilerini artırabilir.'),
+    s('Atak sırasında ne yaparsın?', 'Dik oturup sakin kalmaya çalışırım', 'Düz yatıp beklerim', 'Dik oturmak nefes almayı kolaylaştırabilir.', 'Düz yatmak nefes almayı zorlaştırabilir.'),
+    s('Rahatlatıcı ilacın reçeteli ve planın hazır.', 'Kendi planımdaki şekilde kullanırım', 'Başkasının ilacını kullanırım', 'Astım ilaçları kişisel plana göre kullanılmalıdır.', 'Başkasının ilacı uygun olmayabilir.'),
+    s('Nefes darlığın şiddetli, konuşmakta zorlanıyorsun.', '112’yi ararım', 'Yardım istemeden beklerim', 'Konuşmayı zorlaştıran nefes darlığı acildir.', 'Beklemek hayati yardımı geciktirebilir.', -22),
+    s('Rahatlatıcı tedaviye rağmen kötüleşiyorsun.', 'Acil yardım isterim', 'Tek başıma yola çıkarım', 'Kötüleşen atakta acil değerlendirme gerekir.', 'Tek başına yolculuk güvenli olmayabilir.', -22),
+    s('Solunum ilacını nasıl kullanacağından emin değilsin.', 'Sağlık uzmanından gösterim isterim', 'Tekniği rastgele değiştiririm', 'Doğru teknik ilacın ulaşmasına yardımcı olur.', 'Yanlış teknik ilacın etkisini azaltabilir.'),
+    s('Gece belirtilerin sıklaştı.', 'Kontrol için sağlık uzmanına danışırım', 'Kontrol gerekmez derim', 'Sık belirtiler tedavi değerlendirmesi gerektirebilir.', 'Gece belirtileri yetersiz kontrolü gösterebilir.'),
+    s('Bir arkadaşın astım ilacını istiyor.', 'Paylaşmayıp kendi yardımını almasını söylerim', 'İlacımı veririm', 'Tedavi kişiye özel düzenlenir.', 'Paylaşılan ilaç uygun olmayabilir.'),
+    s('Atak sonrası kendini daha iyi hissediyorsun.', 'Kontrol randevusu planlarım', 'Takibi tamamen bırakırım', 'Atak sonrası değerlendirme yeni atak riskini azaltmaya yardımcı olur.', 'Takipsizlik belirtilerin yeniden artmasını gözden kaçırabilir.'),
+  ],
+  'gida-zehirlenmesi-dehidrasyon': [
+    s('Kusma ve ishalin başladı. Sıvı için ne yaparsın?', 'Küçük yudumlarla sıvı alırım', 'Sıvı almayı bırakırım', 'Küçük yudumlar sıvı kaybını karşılamaya yardımcı olur.', 'Sıvı almamak susuzluğu artırabilir.'),
+    s('İshal nedeniyle sıvı kaybediyorsun.', 'Uygun sıvı desteğini eczacıya danışırım', 'Yalnızca gazlı içecek içerim', 'Ağızdan sıvı destek ürünleri kaybedilen tuzları da karşılar.', 'Çok şekerli içecekler ishali artırabilir.'),
+    s('Sıvı destek tozunu hazırlıyorsun.', 'Paket talimatındaki su miktarını kullanırım', 'Daha etkili olsun diye yoğun hazırlarım', 'Doğru sulandırma uygun tuz dengesini sağlar.', 'Yanlış yoğunluk sıvı ve tuz dengesini bozabilir.'),
+    s('İdrarın azaldı ve başın dönüyor.', 'Sağlık desteği isterim', 'Belirtileri önemsemem', 'Bunlar sıvı kaybı belirtisi olabilir.', 'Susuzluk ağırlaşabilir.', -20),
+    s('Sıvı tutamıyor ve giderek halsizleşiyorsun.', 'Gecikmeden sağlık kuruluşuna başvururum', 'Günlerce beklerim', 'Sıvı alamamak değerlendirme gerektirir.', 'Beklemek ciddi sıvı kaybına yol açabilir.', -22),
+    s('Dışkıda kan fark ettin.', 'Sağlık kuruluşuna danışırım', 'Kendi kendime ishal kesici alırım', 'Kanlı ishal değerlendirilmelidir.', 'Bazı ilaçlar bu durumda uygun olmayabilir.', -20),
+    s('Çiğ et hazırladıktan sonra salata yapacaksın.', 'Ellerimi ve gereçleri temizlerim', 'Aynı kirli tahtayı kullanırım', 'Çiğ ve hazır gıdayı ayırmak bulaşı azaltır.', 'Kirli gereçler mikropları salataya taşıyabilir.'),
+    s('Artan yemeği saklayacaksın.', 'Uygun şekilde hızla soğutup kaldırırım', 'Uzun süre oda sıcaklığında bırakırım', 'Uygun soğutma mikrop çoğalmasını sınırlar.', 'Oda sıcaklığında beklemek gıda riskini artırır.'),
+    s('Hasta olduğun için yemek hazırlaman gerekiyor.', 'Başkaları için yemek hazırlamam', 'El temizliği olmadan yemek hazırlarım', 'Hastayken yemek hazırlamamak bulaşı azaltır.', 'Kirli eller enfeksiyonu yayabilir.'),
+    s('Bir kişi bilinçsiz ve ciddi sıvı kaybı şüphesi var.', '112’yi arar, ağızdan sıvı vermem', 'Zorla su içiririm', 'Bilinçsiz kişide ağızdan sıvı tehlikelidir.', 'Sıvı solunum yoluna kaçabilir.', -22),
+  ],
+}

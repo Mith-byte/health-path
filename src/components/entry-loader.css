@@ -1,0 +1,20 @@
+.entry-shell {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 20px 16px 28px;
+}
+.entry-panel {
+  width: min(100%, 440px);
+  padding: 22px 18px;
+  border: 3px solid;
+  box-shadow: 5px 5px 0 #102929;
+  text-align: center;
+}
+.entry-mark { display: block; width: 64px; height: 64px; margin: 0 auto 12px; image-rendering: pixelated; }
+.entry-panel h1 { font-size: clamp(23px, 6vw, 34px); overflow-wrap: anywhere; }
+.entry-panel [role="status"] { margin: 12px 0; line-height: 1.5; }
+.entry-meter { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 3px; padding: 4px; background: #102929; border: 2px solid #729385; }
+.entry-meter span { height: 12px; background: #41665b; }
+.entry-hint { margin: 10px 0; font-size: 12px; color: #f5ebd1; }
+.entry-panel button:disabled { opacity: .55; cursor: default; }

@@ -1,0 +1,40 @@
+import { scenario as s } from './scenario'
+
+export const infectionScenarios = {
+  'mevsimsel-enfeksiyon': [
+    s('Yemekten önce ellerin kirli. Ne yaparsın?', 'Sabun ve suyla yıkarım', 'Üstünkörü silip yerim', 'Sabunla yıkamak mikropları uzaklaştırır.', 'Kirli eller mikropları ağza taşıyabilir.'),
+    s('Öksürük ve ateşin başladı. Buluşma ne olur?', 'Evde kalıp buluşmayı ertelerim', 'Kalabalığa katılırım', 'Yakın teması azaltmak yayılma riskini düşürür.', 'Belirtiler varken yakın temas bulaşı artırabilir.'),
+    s('Toplu taşımada öksürüğün geldi.', 'Dirsek içime öksürürüm', 'Avucuma öksürüp tutamağa dokunurum', 'Dirsek içi damlacıkların yayılmasını sınırlar.', 'Avuçtan ortak yüzeylere mikrop taşınabilir.'),
+    s('Kapalı toplantı odası havasız.', 'Güvenliyse ortamı havalandırırım', 'Havalandırmayı kapatırım', 'Havalandırma havadaki parçacıkları azaltmaya yardımcı olur.', 'Havasız ortam bulaş riskini artırabilir.'),
+    s('Hasta hissediyorsun ve ağırlaşma riskin yüksek.', 'Erken sağlık desteği alırım', 'Belirtileri görmezden gelirim', 'Erken değerlendirme uygun bakıma erişimi destekler.', 'Beklemek gerekli değerlendirmenin gecikmesine yol açabilir.', -20),
+    s('Hasta bir yakınınla aynı evdesin.', 'Yakın teması azaltıp havayı yenilerim', 'Havasız odada uzun süre yakın otururum', 'Teması azaltmak ve havalandırmak riski düşürür.', 'Uzun süre yakın temas bulaş riskini artırabilir.'),
+    s('Su ve sabun yok, ellerin görünür kirli değil.', 'Uygun el antiseptiği kullanırım', 'Ellerimi temizlemeden yüzüme dokunurum', 'En az yüzde 60 alkollü el antiseptiği yardımcı olabilir.', 'Yüze dokunmak mikropları taşıyabilir.'),
+    s('Hastayken ortak alana çıkman gerekiyor.', 'Yüze iyi oturan maske takarım', 'Öksürürken önlem almam', 'Maske solunum parçacıklarının yayılmasını azaltabilir.', 'Önlemsiz öksürmek çevredekilerin riskini artırabilir.'),
+    s('Mevsimsel aşılar hakkında ne yaparsın?', 'Uygunluğumu sağlık uzmanına sorarım', 'Aşı bilgilerini hiç kontrol etmem', 'Önerilen aşılar ağır hastalık riskini azaltabilir.', 'Aşı uygunluğunu değerlendirmek korunmaya yardımcı olur.'),
+    s('Nefes darlığın ve göğüs ağrın başladı.', '112’yi arayıp yardım isterim', 'Kendiliğinden geçmesini beklerim', 'Bu belirtiler acil değerlendirme gerektirir.', 'Beklemek acil yardımı geciktirebilir.', -22),
+  ],
+  'antibiyotik-direnci': [
+    s('Nezle belirtilerin var. Antibiyotik için ne yaparsın?', 'Gerekliliğini sağlık uzmanına sorarım', 'Kendi kendime antibiyotik başlarım', 'Antibiyotikler viral nezleye etki etmez.', 'Gereksiz kullanım direnç riskini artırır.'),
+    s('Dolapta eski bir antibiyotik buldun.', 'Artan ilacı kullanmam', 'Eski ilaca yeniden başlarım', 'Artan ilaç yeni hastalık için uygun olmayabilir.', 'Artan antibiyotiği kullanmak uygunsuz tedaviye yol açabilir.'),
+    s('Reçeteli antibiyotiğin var. Kullanım planın ne?', 'Reçetedeki doz ve süreye uyarım', 'İyi hissedince kendiliğimden keserim', 'Doz ve süre için reçeteyi izlemek önemlidir.', 'Tedaviyi kendi kendine kesmeden önce uzmana danışmak gerekir.', -22),
+    s('Arkadaşın antibiyotiğini istiyor.', 'Paylaşmayıp uzmana danışmasını öneririm', 'İlacımı paylaşırım', 'Antibiyotik gereksinimi kişiye göre değerlendirilir.', 'Başkasının ilacı uygun olmayabilir.'),
+    s('Bir dozu unuttun.', 'İlaç talimatını kontrol edip eczacıya danışırım', 'Çift doz alırım', 'Unutulan doz için ilaca özgü talimat önemlidir.', 'Çift doz yan etki riskini artırabilir.'),
+    s('İlaçla ilgili yan etki yaşıyorsun.', 'Sağlık uzmanına danışırım', 'Dozu rastgele değiştiririm', 'Yan etkiler için uygun değerlendirme gerekir.', 'Dozu rastgele değiştirmek risk yaratabilir.'),
+    s('Antibiyotik direnci neyi ifade eder?', 'Bakterilerin ilaca yanıtının azalmasını', 'Vücudumun ilaca alışmasını', 'Direnç, mikroorganizmaların özelliğidir.', 'Direnç gelişen insan bedeni değil, bakterilerdir.'),
+    s('Birinden reçetesiz antibiyotik önerisi aldın.', 'Sağlık uzmanına danışırım', 'Öneriyi reçete yerine kullanırım', 'Uygun tedavi için uzman değerlendirmesi gerekir.', 'Reçetesiz öneri yanlış ilaç kullanımına yol açabilir.'),
+    s('Enfeksiyonları önlemek için ne yaparsın?', 'El hijyeni ve önerilen aşıları önemserim', 'Korunma önlemlerini bırakırım', 'Korunma enfeksiyonları ve antibiyotik ihtiyacını azaltabilir.', 'Korunma önlemleri enfeksiyon riskini azaltmaya yardımcı olur.'),
+    s('Tedavi sırasında ağır alerji belirtileri başladı.', '112’yi arayıp durumu bildiririm', 'Bir sonraki dozu beklerim', 'Solunum güçlüğü gibi ağır belirtiler acildir.', 'Ağır alerji belirtilerinde beklemek tehlikelidir.', -22),
+  ],
+  'hipertansiyon-kalp-yuku': [
+    s('Yemeğe tuz eklemek üzeresin.', 'Az tuzlu seçeneği seçerim', 'Bolca tuz eklerim', 'Tuzu azaltmak kan basıncını destekler.', 'Fazla tuz kan basıncını yükseltebilir.'),
+    s('Günlük hareket için ne planlarsın?', 'Durumuma uygun yürüyüş yaparım', 'Hareketi tamamen bırakırım', 'Düzenli uygun hareket kalp sağlığını destekler.', 'Hareketsizlik kalp sağlığını olumsuz etkileyebilir.'),
+    s('Kendini iyi hissediyorsun. Tansiyon takibi?', 'Önerilen aralıklarla ölçtürürüm', 'Belirti yoksa ölçtürmem', 'Yüksek tansiyon belirti vermeyebilir.', 'İyi hissetmek normal tansiyonu göstermez.'),
+    s('Tansiyon ilacınla ilgili sorun var.', 'Sağlık uzmanımla görüşürüm', 'İlacı kendi kendime keserim', 'Tedavi değişikliği uzmanla değerlendirilmelidir.', 'İlacı aniden bırakmak risk oluşturabilir.', -20),
+    s('Ani göğüs ağrısı ve nefes darlığı başladı.', '112’yi ararım', 'Geçmesini beklerim', 'Bu belirtiler acil değerlendirme gerektirir.', 'Beklemek acil yardımı geciktirebilir.', -22),
+    s('Paketli ürün seçiyorsun.', 'Etiketteki tuz miktarını karşılaştırırım', 'Etiketi hiç okumam', 'Etiket karşılaştırması tuzu azaltmaya yardımcı olur.', 'Paketli ürünler çok tuz içerebilir.'),
+    s('Evde tansiyon ölçüyorsun.', 'Dinlenip uygun manşetle ölçerim', 'Koşar koşmaz ölçüp sonucu kesin sayarım', 'Dinlenme ve uygun manşet ölçüm doğruluğunu destekler.', 'Hareket sonrası ölçüm yanıltıcı olabilir.'),
+    s('Tütün kullanıyorsun. Kalp sağlığı için?', 'Bırakma desteği ararım', 'Riski önemsemem', 'Tütünü bırakmak kalp damar riskini azaltır.', 'Tütün kullanımı kalp damar riskini artırır.'),
+    s('Ölçümlerin sık sık yüksek çıkıyor.', 'Kayıtlarımla sağlık uzmanına başvururum', 'Kayıtları yok sayarım', 'Ölçüm kayıtları değerlendirmeye yardımcı olur.', 'Tekrarlayan yüksek ölçümler değerlendirilmelidir.'),
+    s('Bir yakınının tansiyon ilacı sana iyi gelmiş gibi görünüyor.', 'Başkasıyla ilaç paylaşmam', 'İlacını alırım', 'İlaç seçimi kişiye göre yapılır.', 'Başkasına yazılan ilaç zarar verebilir.'),
+  ],
+}
