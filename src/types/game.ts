@@ -38,7 +38,7 @@ export interface ChoiceRecord {
 
 export interface GameState {
   activePath: DiseasePath | null
-  status: 'running' | 'encounter_ready'
+  status: 'running' | 'encounter_ready' | 'defeated'
   gateIndex: number
   resistance: number
   choices: ChoiceRecord[]

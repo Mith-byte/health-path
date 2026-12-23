@@ -5,6 +5,7 @@ type Props = {
   path: DiseasePath
   resistance: number
   stabilized: boolean
+  defeated: boolean
   choices: ChoiceRecord[]
   onRetry: () => void
   onReturn: () => void
@@ -43,14 +44,14 @@ async function copySummary(text: string): Promise<boolean> {
   return copied
 }
 
-export default function SummaryCard({ path, resistance, stabilized, choices, onRetry, onReturn }: Props) {
+export default function SummaryCard({ path, resistance, stabilized, defeated, choices, onRetry, onReturn }: Props) {
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'manual'>('idle')
   const lowest = [...choices].sort((a, b) => a.delta - b.delta).slice(0, 2)
   const shareText = [
     'Health Path',
     path.title,
     `Direnç puanım ${resistance}/100.`,
-    stabilized ? 'Oyun içi denge sağlandı.' : 'Oyun içi dalga yükseldi.',
+    defeated ? 'Oyun içi direnç tükendi.' : stabilized ? 'Oyun içi denge sağlandı.' : 'Oyun içi dalga yükseldi.',
     'Hastalıkların Tedavisi ve Önlenmesi Ayı',
     'Bilgilendirme amaçlı simülasyondur; tıbbi tanı veya tedavi yerine geçmez.',
   ].join('\n')

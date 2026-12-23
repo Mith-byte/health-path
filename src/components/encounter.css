@@ -30,6 +30,11 @@
 .encounter-score { margin: 10px 0 6px; font: 700 16px/1.4 ui-monospace, monospace; }
 .score-explanation { margin: 10px 0 16px; color: #c5dbca; font-size: 13px; line-height: 1.5; }
 .encounter-panel .warning-note { margin-bottom: 0; }
+.encounter-defeated .encounter-panel {
+  border-color: #ff9c88 !important;
+  box-shadow: 4px 4px 0 #713c3c;
+}
+.encounter-defeated .encounter-result { color: #ffb2a6 !important; }
 .summary-card { margin-top: 18px; }
 .summary-card h2 { margin: 0 0 8px; font: 700 22px/1.3 ui-monospace, monospace; color: #f2ce83; }
 .summary-card > p { margin: 0 0 12px; }

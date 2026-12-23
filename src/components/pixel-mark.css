@@ -1,0 +1,17 @@
+.pixel-mark { image-rendering: pixelated; }
+.pixel-emblem { animation: crest-float 3.6s steps(6, end) infinite; }
+.crest-glint { opacity: 0; animation: crest-glint 4.8s steps(2, end) infinite; }
+.crest-spark { animation: crest-spark 4.8s steps(2, end) infinite; }
+.emblem-button:hover .pixel-emblem, .emblem-button:focus-visible .pixel-emblem {
+  filter: drop-shadow(0 0 7px #f2d28a88);
+}
+.emblem-button:hover .pixel-emblem, .emblem-button:active .pixel-emblem,
+.emblem-button.crest-pulsing .pixel-emblem { animation: crest-pulse .35s steps(3, end); }
+.emblem-button:hover .crest-glint, .emblem-button:active .crest-glint { opacity: 1; }
+@keyframes crest-float { 50% { transform: translateY(-4px); } }
+@keyframes crest-glint { 0%, 72%, 92%, 100% { opacity: 0; } 76%, 84% { opacity: 1; } }
+@keyframes crest-spark { 0%, 78%, 94%, 100% { opacity: 0; } 82%, 90% { opacity: 1; } }
+@keyframes crest-pulse { 50% { transform: scale(1.08); } }
+@media (prefers-reduced-motion: reduce) {
+  .pixel-emblem, .crest-glint, .crest-spark { animation: none !important; }
+}

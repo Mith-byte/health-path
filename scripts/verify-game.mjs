@@ -26,17 +26,39 @@ try {
     for (const safer of [true, false]) {
       let state = gameReducer(INITIAL_GAME_STATE, { type: 'START_PATH', path })
       for (const gate of path.gates) {
+        if (state.status === 'defeated') break
         const side = (gate.left.resistanceChange > 0) === safer ? 'left' : 'right'
         const action = { type: 'CHOOSE_GATE', gateId: gate.id, side }
         state = gameReducer(state, action)
         assert.ok(state.resistance >= 0 && state.resistance <= 100)
         assert.equal(gameReducer(state, action), state)
       }
-      assert.equal(state.status, 'encounter_ready')
-      assert.equal(state.choices.length, 10)
-      assert.equal(state.resistance >= path.passThreshold, safer)
+      if (safer) {
+        assert.equal(state.status, 'encounter_ready')
+        assert.equal(state.choices.length, 10)
+        assert.ok(state.resistance >= path.passThreshold)
+      } else {
+        assert.equal(state.status, 'defeated')
+        assert.equal(state.resistance, 0)
+        assert.ok(state.choices.length < 10)
+        const next = path.gates[state.gateIndex]
+        assert.equal(gameReducer(state, { type: 'CHOOSE_GATE', gateId: next.id, side: 'left' }), state)
+      }
     }
   }
+  const path = DISEASE_PATHS[0]
+  const start = gameReducer(INITIAL_GAME_STATE, { type: 'START_PATH', path })
+  const critical = gameReducer({ ...start, resistance: 31 }, {
+    type: 'CHOOSE_GATE', gateId: path.gates[0].id,
+    side: path.gates[0].left.resistanceChange < 0 ? 'left' : 'right',
+  })
+  assert.ok(critical.resistance > 0 && critical.resistance < 30)
+  const defeated = gameReducer({ ...start, resistance: 1 }, {
+    type: 'CHOOSE_GATE', gateId: path.gates[0].id,
+    side: path.gates[0].left.resistanceChange < 0 ? 'left' : 'right',
+  })
+  assert.equal(defeated.resistance, 0)
+  assert.equal(defeated.status, 'defeated')
   assert.equal(gateIds.size, 100)
   console.log('10 patika, 100 kapı ve sonuç geçişleri doğrulandı.')
 } finally {

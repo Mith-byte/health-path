@@ -8,6 +8,7 @@ type Props = {
   path: DiseasePath
   resistance: number
   choices: import('../types/game').ChoiceRecord[]
+  defeated: boolean
   onRetry: () => void
   onReturn: () => void
 }
@@ -43,25 +44,26 @@ function PixelWave({ resistance, threshold, accent, surface }: {
   )
 }
 
-export default function DiseaseEncounter({ path, resistance, choices, onRetry, onReturn }: Props) {
+export default function DiseaseEncounter({ path, resistance, choices, defeated, onRetry, onReturn }: Props) {
   const stable = resistance >= path.passThreshold
   const heading = useRef<HTMLHeadingElement>(null)
   const sounded = useRef(false)
   useEffect(() => {
-    heading.current?.focus()
+    window.scrollTo(0, 0)
+    heading.current?.focus({ preventScroll: true })
     if (!sounded.current) {
       sounded.current = true
       playSound(stable ? 'stable' : 'warning')
     }
   }, [stable])
   return (
-    <main className="encounter-shell">
+    <main className={`encounter-shell${defeated ? ' encounter-defeated' : ''}`}>
       <section className="encounter-panel" style={{ borderColor: path.accentHex }}>
-        <p className="club-label" style={{ color: path.accentHex }}>Dalga Karşılaşması</p>
-        <h1 ref={heading} tabIndex={-1}>{path.title}</h1>
+        <p className="club-label" style={{ color: path.accentHex }}>{defeated ? path.title : 'Dalga Karşılaşması'}</p>
+        <h1 ref={heading} tabIndex={-1}>{defeated ? 'Direnç Tükendi' : path.title}</h1>
         <PixelWave resistance={resistance} threshold={path.passThreshold} accent={path.accentHex} surface={path.surfaceHex} />
         <h2 className="encounter-result" style={{ color: path.accentHex }}>
-          {stable ? 'Denge Sağlandı / Risk Hafifletildi' : 'Dalga Yükseldi — Tekrar Dene'}
+          {defeated ? 'Patika burada sona erdi' : stable ? 'Denge Sağlandı / Risk Hafifletildi' : 'Dalga Yükseldi — Tekrar Dene'}
         </h2>
         <p className="encounter-score">Direnç {resistance}/100</p>
         <div className="resistance-track" role="progressbar" aria-label="Son direnç" aria-valuemin={0} aria-valuemax={100} aria-valuenow={resistance}>
@@ -73,7 +75,7 @@ export default function DiseaseEncounter({ path, resistance, choices, onRetry, o
           <p>{path.earlyWarning}</p>
         </aside>
       </section>
-      <SummaryCard path={path} resistance={resistance} stabilized={stable} choices={choices} onRetry={onRetry} onReturn={onReturn} />
+      <SummaryCard path={path} resistance={resistance} stabilized={stable} defeated={defeated} choices={choices} onRetry={onRetry} onReturn={onReturn} />
     </main>
   )
 }

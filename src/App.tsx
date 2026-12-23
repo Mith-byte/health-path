@@ -73,9 +73,10 @@ export default function App() {
         <PathSelector key={selectorKey} onSelect={selectPath} />
       ) : !entryReady ? (
         <EntryLoader key={game.activePath.id} path={game.activePath} onComplete={finishEntry} />
-      ) : game.status === 'encounter_ready' && feedbackComplete ? (
+      ) : game.status !== 'running' && feedbackComplete ? (
         <DiseaseEncounter
           path={game.activePath} resistance={game.resistance} choices={game.choices}
+          defeated={game.status === 'defeated'}
           onRetry={retryPath} onReturn={returnToDoors}
         />
       ) : (

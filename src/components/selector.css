@@ -1,0 +1,89 @@
+.selector-shell .selector-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 0 0 14px;
+}
+.emblem-button {
+  display: grid;
+  place-items: center;
+  width: 94px;
+  height: 94px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.selector-shell .pixel-emblem { width: 88px; height: 88px; }
+.selector-shell .door-section { margin-top: 14px; text-align: center; }
+.selector-prompt { margin: 0 0 8px; }
+.door-orbit {
+  position: relative;
+  width: min(100%, 540px);
+  aspect-ratio: 1;
+  margin: 0 auto;
+  touch-action: none;
+  user-select: none;
+  isolation: isolate;
+}
+.orbit-guide {
+  position: absolute;
+  inset: 12%;
+  border: 2px dashed #729385;
+  border-radius: 50%;
+  box-shadow: 0 0 0 6px #10292955, inset 0 0 0 6px #10292955;
+  pointer-events: none;
+}
+.orbit-center {
+  position: absolute;
+  inset: 34%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  color: #f2ce83;
+  font: 700 11px/1.2 ui-monospace, monospace;
+  pointer-events: none;
+}
+.orbit-compass { width: 52%; max-width: 68px; image-rendering: pixelated; }
+.orbit-rotor {
+  position: absolute;
+  inset: 0;
+  transform: rotate(var(--orbit-angle));
+  transition: transform .45s cubic-bezier(.2,.7,.2,1);
+  pointer-events: none;
+}
+.orbit-dragging .orbit-rotor { transition: none; }
+.orbit-slot { position: absolute; width: 0; height: 0; }
+.door-orbit .door-button {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  width: clamp(48px, 16vw, 82px);
+  height: clamp(48px, 16vw, 82px);
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  transform: translate(-50%, -50%) rotate(calc(-1 * var(--orbit-angle)));
+  transition: transform .45s cubic-bezier(.2,.7,.2,1);
+  pointer-events: auto;
+}
+.orbit-dragging .door-button { transition: none; }
+.door-orbit .door-button:active:not(:disabled) {
+  transform: translate(-50%, -50%) rotate(calc(-1 * var(--orbit-angle))) scale(.94);
+}
+.door-orbit .door-button:hover:not(:disabled) { filter: drop-shadow(0 0 5px #f2ce8399); }
+.door-bob { display: block; width: 100%; height: 100%; animation: door-bob 2.8s steps(6, end) infinite; }
+.door-orbit .door-art { width: 100%; height: 100%; }
+.orbit-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 10px 0; }
+.orbit-controls .reshuffle-button { min-width: 120px; }
+.door-section > .shuffle-button { width: auto; margin-top: 4px; }
+@keyframes door-bob { 50% { transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) {
+  .door-bob { animation: none !important; }
+  .orbit-rotor, .door-orbit .door-button { transition: none !important; }
+}

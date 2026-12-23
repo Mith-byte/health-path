@@ -6,10 +6,10 @@ const dataServer = await createServer({
   configFile: false, optimizeDeps: { noDiscovery: true, include: [] },
   server: { middlewareMode: true }, appType: 'custom',
 })
-let pathIds
+let paths
 try {
   const { DISEASE_PATHS } = await dataServer.ssrLoadModule('/src/data/paths.ts')
-  pathIds = DISEASE_PATHS.map((path) => path.id)
+  paths = DISEASE_PATHS
 } finally {
   await dataServer.close()
 }
@@ -46,6 +46,10 @@ try {
     assert.ok(box)
     await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2)
   }
+  function safeSide(id, index) {
+    const gate = paths.find((path) => path.id === id).gates[index]
+    return gate.left.resistanceChange > 0 ? 0 : 1
+  }
 
   await page.goto(base)
   await page.locator('.door-button').first().waitFor()
@@ -67,6 +71,27 @@ try {
   assert.equal(manifest.data.lang, 'tr')
   assert.ok(manifest.icons.includes('192x192') && manifest.icons.includes('512x512'))
   await checkLayout()
+  const orbit = await page.locator('.door-orbit').boundingBox()
+  assert.ok(orbit)
+  const centers = await page.locator('.door-button').evaluateAll((buttons) => buttons.map((button) => {
+    const rect = button.getBoundingClientRect()
+    return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 }
+  }))
+  assert.equal(centers.length, 10)
+  for (const center of centers) {
+    const radius = Math.hypot(center.x - orbit.x - orbit.width / 2, center.y - orbit.y - orbit.height / 2)
+    assert.ok(Math.abs(radius - orbit.width * .38) < 3, 'Kapılar aynı çemberde olmalı')
+  }
+  const cdp = await context.newCDPSession(page)
+  const ringX = orbit.x + orbit.width / 2
+  const ringY = orbit.y + orbit.height * .12
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: ringX, y: ringY }] })
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: ringX + 50, y: ringY + 10 }] })
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  assert.ok(await page.locator('.door-orbit').evaluate((element) => parseFloat(element.style.getPropertyValue('--orbit-angle')) !== 0))
+  const angle = await page.locator('.door-orbit').evaluate((element) => parseFloat(element.style.getPropertyValue('--orbit-angle')))
+  await page.getByRole('button', { name: 'Sağa Döndür →' }).tap()
+  assert.equal(await page.locator('.door-orbit').evaluate((element) => parseFloat(element.style.getPropertyValue('--orbit-angle'))), angle + 36)
   await page.getByRole('button', { name: 'Ses', exact: true }).tap()
   await page.reload()
   assert.equal(await page.getByRole('button', { name: 'Ses', exact: true }).getAttribute('aria-pressed'), 'false')
@@ -77,7 +102,6 @@ try {
 
   const scene = await page.locator('.scene-wrap').boundingBox()
   assert.ok(scene)
-  const cdp = await context.newCDPSession(page)
   const x = scene.x + scene.width / 2 - 30
   const y = scene.y + scene.height / 2
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
@@ -87,7 +111,8 @@ try {
   await tapCenter('.gate-feedback')
   await page.locator('.gate-options').waitFor()
 
-  await page.locator('.gate-options button').first().tap()
+  const selectedId = new URL(page.url()).searchParams.get('path')
+  await page.locator('.gate-options button').nth(safeSide(selectedId, 1)).tap()
   await page.locator('.gate-feedback').waitFor()
   const feedbackStarted = Date.now()
   await page.locator('.gate-options').waitFor()
@@ -95,7 +120,7 @@ try {
 
   for (let index = 2; index < 10; index++) {
     await checkLayout()
-    await page.locator('.gate-options button').first().tap()
+    await page.locator('.gate-options button').nth(safeSide(selectedId, index)).tap()
     await page.locator('.gate-feedback').waitFor()
     await tapCenter('.gate-feedback')
     if (index < 9) await page.locator('.gate-options').waitFor()
@@ -118,12 +143,34 @@ try {
   await page.getByRole('button', { name: 'Kapılara Dön' }).tap()
   await page.locator('.door-button').first().waitFor()
 
-  for (const id of pathIds) {
+  await page.goto(`${base}?path=${paths[0].id}`)
+  await page.locator('.gate-options').waitFor()
+  let sawCritical = false
+  for (let index = 0; index < 10; index++) {
+    await page.locator('.gate-options button').nth(1 - safeSide(paths[0].id, index)).tap()
+    await page.locator('.gate-feedback').waitFor()
+    if (await page.locator('.runner-defeated').count()) break
+    if (await page.locator('.runner-critical').count()) {
+      sawCritical = true
+      assert.ok(await page.locator('.danger-edges').isVisible())
+      assert.equal(await page.locator('.runner-critical').evaluate((el) => getComputedStyle(el).getPropertyValue('--travel-time').trim()), '7s')
+      assert.equal(await page.locator('.road-motion').evaluate((el) => getComputedStyle(el).animationDuration), '7s')
+      assert.equal(await page.locator('.avatar-bob').evaluate((el) => getComputedStyle(el).animationDuration), '0.9s')
+    }
+    await tapCenter('.gate-feedback')
+    await page.locator('.gate-options').waitFor()
+  }
+  assert.ok(sawCritical)
+  await page.getByRole('heading', { name: 'Direnç Tükendi' }).waitFor()
+  await checkLayout()
+
+  for (const path of paths) {
+    const id = path.id
     await page.goto(`${base}?path=${id}`)
     await page.locator('.gate-options').waitFor()
     for (let index = 0; index < 10; index++) {
       await checkLayout()
-      await page.locator('.gate-options button').nth(index % 2).tap()
+      await page.locator('.gate-options button').nth(safeSide(id, index)).tap()
       await page.locator('.gate-feedback').waitFor()
       await tapCenter('.gate-feedback')
       if (index < 9) await page.locator('.gate-options').waitFor()

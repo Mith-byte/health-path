@@ -1,70 +1,99 @@
-.runner-shell {
-  width: min(100%, 680px);
-  margin: 0 auto;
-  padding: 20px 14px 28px;
-  flex: 1;
-}
-.runner-interaction { touch-action: pan-y; user-select: none; }
-.runner-hud {
-  padding: 0 0 14px;
-  border-bottom: 3px solid;
-}
-.runner-heading-row {
+.runner-shell { width: 100%; flex: 1; }
+.runner-interaction {
+  --travel-time: 3.2s;
+  --ground-time: 1.6s;
+  --walk-time: .42s;
+  position: relative;
+  isolation: isolate;
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px;
-}
-.runner-heading-row > div { min-width: 0; }
-.runner-heading-row h1, .empty-path h1 {
-  font-size: clamp(24px, 6vw, 38px);
-  overflow-wrap: anywhere;
-  outline: none;
-}
-.return-button { flex: 0 0 auto; font-size: 12px; padding: 7px 9px; }
-.hud-labels {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  margin: 16px 0 6px;
-  color: #e2e8d7;
-  font: 700 13px/1.4 ui-monospace, monospace;
-}
-.resistance-track {
-  height: 14px;
-  padding: 2px;
-  background: #102929;
-  border: 2px solid #729385;
-}
-.resistance-track > div {
-  height: 100%;
-  transition: width .25s steps(8, end);
-}
-.runner-stage {
-  margin-top: 16px;
-  border: 3px solid;
-  background: #214844;
-  box-shadow: 4px 4px 0 #102929;
+  flex-direction: column;
+  align-items: center;
+  min-height: max(540px, calc(100dvh - 96px));
+  padding: 14px 14px 18px;
+  overflow: clip;
   touch-action: pan-y;
   user-select: none;
 }
-.scene-wrap { position: relative; overflow: hidden; border-bottom: 3px solid #102929; }
-.runner-scene { display: block; width: 100%; max-height: 260px; image-rendering: pixelated; }
-.sprite-label {
+.runner-critical { --travel-time: 7s; --ground-time: 3.5s; --walk-time: .9s; }
+.scene-wrap {
   position: absolute;
-  left: 8px;
-  bottom: 8px;
-  padding: 3px 6px;
-  background: #102929;
+  inset: 0;
+  overflow: hidden;
+  z-index: 0;
+  pointer-events: none;
+}
+.ground-scroll { position: absolute; inset: -96px 0 0; animation: ground-scroll var(--ground-time) steps(12, end) infinite; }
+.road-strip {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: clamp(220px, 72vw, 540px);
+  transform: translateX(-50%);
+}
+.road-tiles { display: block; width: 100%; height: 100%; }
+.road-motion { transform-box: view-box; animation: road-scroll var(--travel-time) steps(16, end) infinite; }
+.runner-avatar {
+  position: absolute;
+  top: 35%;
+  left: 50%;
+  width: clamp(58px, 17vw, 100px);
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(3px 4px 0 #10292955);
+}
+.runner-avatar svg { display: block; width: 100%; height: auto; overflow: visible; }
+.avatar-bob { animation: walk-bob var(--walk-time) steps(2, end) infinite; }
+.walk-leg-left, .walk-leg-right, .walk-arm-left, .walk-arm-right {
+  transform-box: fill-box;
+  transform-origin: center top;
+  animation: walk-limb var(--walk-time) steps(2, end) infinite;
+}
+.walk-leg-right, .walk-arm-left { animation-delay: calc(var(--walk-time) / -2); }
+.avatar-caption {
+  position: absolute;
+  top: calc(35% + clamp(48px, 13vw, 84px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1;
+  padding: 3px 7px;
+  background: #102929e8;
+  border: 1px solid #729385;
   color: #f5ebd1;
   font: 700 11px/1.4 ui-monospace, monospace;
+  pointer-events: none;
 }
-.gate-content, .gate-feedback { padding: 14px 12px 16px; }
-.gate-content h2 {
-  margin: 0 0 12px;
-  font-size: clamp(17px, 4.5vw, 22px);
-  line-height: 1.35;
+.runner-hud {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 720px);
+  padding: 12px;
+  border: 2px solid;
+  background: #102929ed;
+  box-shadow: 4px 4px 0 #10292988;
 }
+.runner-heading-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.runner-heading-row > div { min-width: 0; }
+.runner-heading-row h1, .empty-path h1 { font-size: clamp(23px, 5.5vw, 38px); overflow-wrap: anywhere; outline: none; }
+.return-button { flex: 0 0 auto; font-size: 12px; padding: 7px 9px; }
+.hud-labels { display: flex; justify-content: space-between; gap: 8px; margin: 10px 0 6px; color: #e2e8d7; font: 700 13px/1.4 ui-monospace, monospace; }
+.resistance-track { height: 14px; padding: 2px; background: #102929; border: 2px solid #729385; }
+.resistance-track > div { height: 100%; transition: width .25s steps(8, end); }
+.critical-label { margin: 6px 0 0; color: #ffb2a6; font-size: 13px; font-weight: 700; }
+.runner-stage {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 720px);
+  margin-top: auto;
+  padding-top: clamp(180px, 32dvh, 300px);
+}
+.gate-content h2, .gate-feedback {
+  margin: 0 0 8px;
+  padding: 12px;
+  border: 2px solid var(--stage-accent);
+  background: #102929f2;
+  box-shadow: 3px 3px 0 #10292999;
+}
+.gate-content h2 { font-size: clamp(17px, 4.5vw, 23px); line-height: 1.35; text-align: center; }
 .gate-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .gate-options button {
   display: flex;
@@ -73,9 +102,9 @@
   gap: 6px;
   min-height: 88px;
   padding: 10px;
-  border: 2px solid #729385;
-  background: #173c3b;
-  box-shadow: inset 0 2px 0 #41665b, 0 3px 0 #102929;
+  border: 2px solid var(--stage-accent);
+  background: #173c3bf2;
+  box-shadow: inset 0 2px 0 #729385, 3px 3px 0 #10292999;
   color: #f5ebd1;
   text-align: left;
   font-size: 14px;
@@ -84,42 +113,59 @@
 }
 .gate-options button:hover { background: #315b51; }
 .gate-direction { color: #f2ce83; font: 700 12px/1.3 ui-monospace, monospace; }
-.control-hint { margin: 14px 0 0; color: #c5dbca; font-size: 12px; line-height: 1.5; }
+.control-hint { position: relative; z-index: 1; margin: 8px 0 0; padding: 4px 8px; background: #102929e8; color: #c5dbca; font-size: 12px; text-align: center; }
 .gate-feedback { min-height: 108px; }
 .gate-feedback p { margin: 0; line-height: 1.5; }
 .gate-feedback .feedback-title { margin-bottom: 4px; font-weight: 700; color: #f2ce83; }
 .gate-feedback .feedback-hint { margin-top: 6px; font-size: 12px; color: #c5dbca; }
-.delta-badge {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  padding: 4px 8px;
-  font: 800 20px/1.2 ui-monospace, monospace;
-  color: #102929;
-  animation: delta-rise .5s steps(5, end) both;
-}
+.delta-badge { position: absolute; top: 175px; right: 8px; padding: 4px 8px; font: 800 20px/1.2 ui-monospace, monospace; color: #102929; animation: delta-rise .5s steps(5, end) both; }
 .delta-positive { background: #8fe0ac; }
 .delta-negative { background: #ff9c88; }
-.feedback-positive { animation: positive-flash .4s steps(4, end); }
-.feedback-negative { animation: negative-shake .32s steps(4, end); }
+.feedback-positive .gate-feedback { border-color: #8fe0ac; }
+.feedback-negative .gate-feedback { border-color: #ff9c88; }
+.danger-edges {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  box-shadow: inset 0 0 24px 5px #d93232aa;
+  animation: edge-pulse 1.8s steps(5, end) infinite;
+}
+.danger-defeated { animation: none; opacity: 1; }
+.runner-defeated .avatar-body {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: avatar-collapse .95s steps(5, end) forwards;
+}
+.runner-defeated .avatar-bob, .runner-defeated .walk-leg-left, .runner-defeated .walk-leg-right,
+.runner-defeated .walk-arm-left, .runner-defeated .walk-arm-right, .runner-defeated .road-motion,
+.runner-defeated .ground-scroll { animation: none; }
+.runner-defeated .scene-wrap, .runner-defeated .runner-hud, .runner-defeated .runner-stage { animation: screen-tremor .35s steps(4, end); }
+.defeat-flash { position: absolute; inset: 0; background: #c83c3c; animation: defeat-flash .9s ease-out forwards; }
+.empty-path { width: min(calc(100% - 28px), 600px); margin: auto; padding: 20px; background: #214844; border: 3px solid #729385; }
+.empty-path p { margin: 12px 0; }
+@keyframes ground-scroll { to { transform: translateY(96px); } }
+@keyframes road-scroll { to { transform: translateY(160px); } }
+@keyframes walk-bob { 50% { transform: translateY(-2px); } }
+@keyframes walk-limb { 0%, 100% { transform: rotate(-12deg); } 50% { transform: rotate(12deg); } }
 @keyframes delta-rise { from { transform: translateY(8px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-@keyframes positive-flash { 50% { box-shadow: 0 0 0 4px #8fe0ac; } }
-@keyframes negative-shake {
-  25% { transform: translateX(-3px); border-color: #ff9c88; }
-  75% { transform: translateX(3px); border-color: #ff9c88; }
+@keyframes edge-pulse { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+@keyframes avatar-collapse {
+  0%, 20% { transform: rotate(0); }
+  40% { transform: translate(2px, 2px) rotate(20deg); }
+  70% { transform: translate(5px, 3px) rotate(65deg); }
+  100% { transform: translate(8px, 4px) rotate(82deg); }
 }
-.empty-path {
-  margin: 12px 0;
-  padding: 20px;
-  border: 3px solid;
-  background: #214844;
-  box-shadow: 4px 4px 0 #102929;
-}
-.empty-path p { margin: 12px 0; line-height: 1.5; }
-.empty-path .club-label { margin: 0 0 4px; }
-.empty-path .transition-score { font: 700 20px/1.4 ui-monospace, monospace; color: #f2ce83; }
-.transition-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+@keyframes screen-tremor { 25% { transform: translateX(-2px); } 75% { transform: translateX(2px); } }
+@keyframes defeat-flash { from { opacity: .22; } to { opacity: 0; } }
 @media (min-width: 700px) {
-  .runner-shell { padding: 32px 20px; }
-  .gate-content, .gate-feedback { padding: 20px; }
+  .runner-interaction { padding: 20px 20px 24px; }
+  .gate-options button { padding: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ground-scroll, .road-motion, .avatar-bob, .walk-leg-left, .walk-leg-right, .walk-arm-left, .walk-arm-right,
+  .danger-edges, .runner-defeated .avatar-body, .runner-defeated .scene-wrap, .runner-defeated .runner-hud,
+  .runner-defeated .runner-stage, .defeat-flash { animation: none !important; }
+  .runner-defeated .avatar-body { transform: rotate(82deg); }
+  .danger-edges { opacity: .85; }
 }

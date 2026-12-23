@@ -24,15 +24,16 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       if (state.status !== 'running' || !gate || gate.id !== action.gateId) return state
       const option = gate[action.side]
       const gateIndex = state.gateIndex + 1
+      const resistance = Math.max(0, Math.min(100, state.resistance + option.resistanceChange))
       return {
         ...state,
         gateIndex,
-        resistance: Math.max(0, Math.min(100, state.resistance + option.resistanceChange)),
+        resistance,
         choices: [...state.choices, {
           gateId: gate.id, side: action.side, label: option.label,
           delta: option.resistanceChange, note: option.feedback,
         }],
-        status: gateIndex >= state.activePath!.gates.length ? 'encounter_ready' : 'running',
+        status: resistance <= 0 ? 'defeated' : gateIndex >= state.activePath!.gates.length ? 'encounter_ready' : 'running',
       }
     }
   }

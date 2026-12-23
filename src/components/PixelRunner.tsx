@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { MouseEvent, PointerEvent } from 'react'
+import { createPortal } from 'react-dom'
+import type { CSSProperties, MouseEvent, PointerEvent } from 'react'
 import type { ChoiceRecord, GameState, Side } from '../types/game'
 import { playSound } from '../engine/sound'
 import './runner.css'
@@ -11,42 +12,58 @@ type Props = {
   onReturn: () => void
 }
 
-function RunnerScene({ resistance, surface, accent, progress }: { resistance: number; surface: string; accent: string; progress: number }) {
+function RunnerScene({ resistance, surface, accent }: { resistance: number; surface: string; accent: string }) {
   const tired = resistance < 40
-  const resilient = resistance >= 70
   return (
-    <svg className="runner-scene" viewBox="0 0 320 164" shapeRendering="crispEdges" aria-hidden="true">
-      <defs>
-        <pattern id="scene-tiles" width="24" height="24" patternUnits="userSpaceOnUse">
-          <path d="M0 0h24v2H0zM0 0h2v24H0z" fill="#ffffff" opacity=".06" />
-          <path d="M6 16h4v2H6zM18 6h3v2h-3z" fill="#ffffff" opacity=".1" />
-        </pattern>
-      </defs>
-      <path fill={surface} d="M0 0h320v164H0z" />
-      <path fill="#102929" opacity=".5" d="M116 0h88v16h12v20h-8v20h12v20h12v24h-8v20h12v20h12v24H72v-20h12v-20h12v-24H84V76h12V56h12V36h-8V16h16z" />
-      <path fill="#f2d28a" opacity=".22" d="M124 0h72v20h12v16h-8v20h12v20h12v24h-8v20h12v20h12v24H80v-20h12v-20h12v-24H92V76h12V56h12V36h-8V20h16z" />
-      <path fill="url(#scene-tiles)" d="M0 0h320v164H0z" />
-      <g fill="#102929" opacity=".45">
-        {[18, 54, 266, 298].map((x, i) => (
-          <path key={x} transform={`translate(${x} ${[24, 94, 38, 110][i]})`} d="M4 12h4V8h4V4h4v4h4v4h4v8H0v-4h4zM10 20h4v6h-4z" />
-        ))}
-      </g>
-      <g transform={`translate(136 ${3 + progress * 85}) scale(.75)`}>
-        <path fill="#102929" opacity=".5" d="M8 86h48v4H8zM16 90h32v4H16z" />
-        <g className="runner-sprite" transform={tired ? 'translate(4 6)' : undefined}>
-          <path fill="#122a2a" d="M18 4h28v4h6v24h-4v8h-4v8h8v8h4v18h-8v12H34V74h-4v12H14v-8h4V58h-8V44h8v-8h-4V12h4z" />
-          <path fill={accent} d="M18 8h28v4h4v8H14v-8h4zM16 20h6v10h-6z" />
-          <path fill="#e4ac78" d="M22 20h24v12h-4v6H26v-4h-4z" />
-          <path fill="#173c3b" d={tired ? 'M26 24h6v3h-6zM38 24h6v3h-6z' : 'M27 22h4v6h-4zM39 22h4v6h-4z'} />
-          <path fill={resilient ? '#69c99a' : tired ? '#82949a' : '#70aeb2'} d="M20 40h24v6h6v18H14V48h6z" />
-          <path fill="#e4ac78" d="M10 52h8v12h-8zM48 52h8v12h-8z" />
-          <path fill="#e9c77e" d="M18 62h30v5H18z" />
-          <path fill="#527e72" d="M20 68h12v12H18v-6h2zM34 68h12v12H34z" />
-          <path fill="#e4ac78" d="M14 80h16v5H14zM36 80h14v5H36z" />
-          {resilient && <path fill={accent} d="M48 40h12v4h4v12h-4v4h-4v4h-4v-4h-4z" />}
-        </g>
-      </g>
-    </svg>
+    <div className="scene-wrap" aria-hidden="true">
+      <div className="ground-scroll">
+        <svg width="100%" height="100%" shapeRendering="crispEdges">
+          <defs>
+            <pattern id="ground-tiles" width="96" height="96" patternUnits="userSpaceOnUse">
+              <path fill={surface} d="M0 0h96v96H0z" />
+              <path fill="#102929" opacity=".24" d="M0 0h96v2H0zM0 0h2v96H0zM12 36h8v4h-8zM66 72h12v4H66z" />
+              <path fill="#102929" opacity=".4" d="M12 20h4v-4h6v4h4v8h-4v4h-8v-4h-4v-4h2zM60 52h4v-4h6v4h4v8h-4v4h-8v-4h-4v-4h2z" />
+              <path fill="#ffffff" opacity=".1" d="M36 12h6v2h-6zM42 14h4v2h-4zM8 74h6v2H8zM82 38h8v2h-8z" />
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#ground-tiles)" />
+        </svg>
+      </div>
+      <div className="road-strip">
+        <svg className="road-tiles" viewBox="0 0 320 800" preserveAspectRatio="none" shapeRendering="crispEdges">
+          <defs>
+            <pattern id="road-tiles" width="320" height="160" patternUnits="userSpaceOnUse">
+              <path fill="#102929" opacity=".65" d="M104 0h112v24h8v32h-8v40h-8v32h8v32H104v-24h-8V96h8V56h8V24h-8z" />
+              <path fill="#b49a68" d="M112 0h96v28h8v24h-8v40h-8v40h8v28h-96v-28h-8V96h8V56h8V28h-8z" />
+              <path fill="#d5bb83" d="M120 0h80v28h8v24h-8v40h-8v40h8v28h-80v-28h-8V96h8V56h8V28h-8z" />
+              <path fill="#a68c61" d="M132 16h12v4h-12zM172 42h16v4h-16zM140 72h8v4h-8zM120 108h16v4h-16zM168 136h12v4h-12z" />
+              <path fill="#eee0ab" opacity=".65" d="M148 28h12v4h-12zM184 64h8v4h-8zM152 104h12v4h-12zM132 140h8v4h-8z" />
+            </pattern>
+          </defs>
+          <g className="road-motion"><rect x="0" y="-160" width="320" height="960" fill="url(#road-tiles)" /></g>
+        </svg>
+      </div>
+      <div className="runner-avatar">
+        <svg viewBox="0 0 64 96" shapeRendering="crispEdges">
+          <path fill="#102929" opacity=".55" d="M8 86h48v4H8zM16 90h32v4H16z" />
+          <g className="avatar-body">
+            <g className="avatar-bob">
+              <path fill="#122a2a" d="M18 4h28v4h6v24h-4v8h-4v4h8v4h4v18h-8v10H16V58h-6V44h8v-8h-4V12h4z" />
+              <path fill={accent} d="M18 8h28v4h4v8H14v-8h4zM16 20h6v10h-6z" />
+              <path fill="#e4ac78" d="M22 20h24v12h-4v6H26v-4h-4z" />
+              <path fill="#173c3b" d={tired ? 'M26 24h6v3h-6zM38 24h6v3h-6z' : 'M27 22h4v6h-4zM39 22h4v6h-4z'} />
+              <g className="walk-arm-left"><path fill="#527e72" d="M12 44h8v12h-2v6h-8V48h2z" /><path fill="#e4ac78" d="M10 58h8v8h-8z" /></g>
+              <g className="walk-arm-right"><path fill="#527e72" d="M44 44h8v4h4v14h-8v-6h-4z" /><path fill="#e4ac78" d="M48 58h8v8h-8z" /></g>
+              <path fill={resistance >= 70 ? '#69c99a' : tired ? '#82949a' : '#70aeb2'} d="M20 40h24v6h6v18H14V48h6z" />
+              <path fill="#e9c77e" d="M18 62h30v5H18z" />
+              <g className="walk-leg-left"><path fill="#527e72" d="M18 68h14v12H16v-6h2z" /><path fill="#e4ac78" d="M14 80h18v6H14z" /></g>
+              <g className="walk-leg-right"><path fill="#527e72" d="M34 68h12v12H34z" /><path fill="#e4ac78" d="M34 80h16v6H34z" /></g>
+            </g>
+          </g>
+        </svg>
+      </div>
+      {resistance === 0 && <div className="defeat-flash" />}
+    </div>
   )
 }
 
@@ -54,6 +71,7 @@ export default function PixelRunner({ state, onChoose, onComplete, onReturn }: P
   const path = state.activePath!
   const [feedback, setFeedback] = useState<ChoiceRecord | null>(null)
   const locked = useRef(false)
+  const defeatAnimating = useRef(false)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const pendingLast = useRef(false)
   const pointer = useRef<{ x: number; y: number } | null>(null)
@@ -61,16 +79,17 @@ export default function PixelRunner({ state, onChoose, onComplete, onReturn }: P
   const heading = useRef<HTMLHeadingElement>(null)
   const gate = path.gates[state.gateIndex]
   const total = path.gates.length
+  const critical = state.resistance > 0 && state.resistance < 30
+  const defeated = state.status === 'defeated'
 
   useEffect(() => {
-    heading.current?.focus()
-    return () => {
-      if (timer.current !== null) clearTimeout(timer.current)
-    }
+    window.scrollTo(0, 0)
+    heading.current?.focus({ preventScroll: true })
+    return () => { if (timer.current !== null) clearTimeout(timer.current) }
   }, [])
 
   const finishFeedback = useCallback(() => {
-    if (!locked.current) return
+    if (!locked.current || defeatAnimating.current) return
     if (timer.current !== null) clearTimeout(timer.current)
     timer.current = null
     locked.current = false
@@ -85,12 +104,17 @@ export default function PixelRunner({ state, onChoose, onComplete, onReturn }: P
     if (locked.current || !gate || state.status !== 'running') return
     locked.current = true
     const option = gate[side]
+    const willDefeat = state.resistance + option.resistanceChange <= 0
+    defeatAnimating.current = willDefeat
     playSound(option.resistanceChange >= 0 ? 'positive' : 'negative')
     setFeedback({ gateId: gate.id, side, label: option.label, delta: option.resistanceChange, note: option.feedback })
     onChoose(gate.id, side)
-    pendingLast.current = state.gateIndex === total - 1
-    timer.current = setTimeout(finishFeedback, 1500)
-  }, [gate, state.status, state.gateIndex, total, onChoose, finishFeedback])
+    pendingLast.current = willDefeat || state.gateIndex === total - 1
+    timer.current = setTimeout(() => {
+      defeatAnimating.current = false
+      finishFeedback()
+    }, willDefeat ? 1050 : 1500)
+  }, [gate, state.status, state.resistance, state.gateIndex, total, onChoose, finishFeedback])
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -100,8 +124,7 @@ export default function PixelRunner({ state, onChoose, onComplete, onReturn }: P
         finishFeedback()
         return
       }
-      if (event.repeat || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return
-      if (!gate || locked.current) return
+      if (event.repeat || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') || !gate || locked.current) return
       event.preventDefault()
       choose(event.key === 'ArrowLeft' ? 'left' : 'right')
     }
@@ -126,10 +149,7 @@ export default function PixelRunner({ state, onChoose, onComplete, onReturn }: P
   }
   function stageClick(event: MouseEvent<HTMLElement>) {
     if ((event.target as Element).closest('button')) return
-    if (locked.current) {
-      finishFeedback()
-      return
-    }
+    if (locked.current) { finishFeedback(); return }
     const bounds = event.currentTarget.getBoundingClientRect()
     choose(event.clientX - bounds.left < bounds.width / 2 ? 'left' : 'right')
   }
@@ -137,67 +157,50 @@ export default function PixelRunner({ state, onChoose, onComplete, onReturn }: P
   if (!total) {
     return (
       <main className="runner-shell">
-        <section className="empty-path" style={{ borderColor: path.accentHex }}>
-          <p className="club-label">Health Path</p>
-          <h1 ref={heading} tabIndex={-1}>{path.title}</h1>
-          <p>Bu patikanın senaryosu hazırlanıyor.</p>
-          <p>Kapılara dönerek başka bir patika deneyebilirsin.</p>
+        <section className="empty-path">
+          <h1>{path.title}</h1><p>Bu patikanın senaryosu hazırlanıyor.</p>
           <button className="reshuffle-button" type="button" onClick={onReturn}>Kapılara Dön</button>
         </section>
       </main>
     )
   }
 
-  const spriteState = state.resistance < 40 ? 'Yorgun' : state.resistance < 70 ? 'Dengeli' : 'Dirençli'
+  const spriteState = defeated ? 'Direnç Tükendi' : state.resistance < 40 ? 'Yorgun' : state.resistance < 70 ? 'Dengeli' : 'Dirençli'
   const step = Math.min(state.gateIndex + (feedback ? 0 : 1), total)
   return (
-    <main
-      className="runner-shell runner-interaction"
-      onPointerDown={pointerDown}
-      onPointerUp={pointerUp}
-      onPointerCancel={() => { pointer.current = null }}
+    <main className={`runner-shell runner-interaction${critical ? ' runner-critical' : ''}${defeated ? ' runner-defeated' : ''}`}
+      style={{ backgroundColor: path.surfaceHex }}
+      onPointerDown={pointerDown} onPointerUp={pointerUp} onPointerCancel={() => { pointer.current = null }}
       onClickCapture={(event) => {
-        if (swiped.current) {
-          event.preventDefault()
-          event.stopPropagation()
-          swiped.current = false
-        }
-      }}
-      onClick={stageClick}
-    >
+        if (swiped.current) { event.preventDefault(); event.stopPropagation(); swiped.current = false }
+      }} onClick={stageClick}>
+      <RunnerScene resistance={state.resistance} surface={path.surfaceHex} accent={path.accentHex} />
+      {(critical || defeated) && createPortal(
+        <div className={`danger-edges${defeated ? ' danger-defeated' : ''}`} aria-hidden="true" />, document.body,
+      )}
       <header className="runner-hud" style={{ borderColor: path.accentHex }}>
         <div className="runner-heading-row">
-          <div>
-            <p className="club-label" style={{ color: path.accentHex }}>Health Path</p>
-            <h1 ref={heading} tabIndex={-1}>{path.title}</h1>
-          </div>
+          <div><p className="club-label" style={{ color: path.accentHex }}>Health Path</p>
+            <h1 ref={heading} tabIndex={-1}>{path.title}</h1></div>
           <button className="reshuffle-button return-button" type="button" onClick={onReturn}>Kapılara Dön</button>
         </div>
-        <div className="hud-labels">
-          <span>Adım {step}/{total}</span>
-          <span>Direnç {state.resistance}/100</span>
-        </div>
+        <div className="hud-labels"><span>Adım {step}/{total}</span><span>Direnç {state.resistance}/100</span></div>
         <div className="resistance-track" role="progressbar" aria-label="Direnç" aria-valuemin={0} aria-valuemax={100} aria-valuenow={state.resistance}>
-          <div style={{ width: `${state.resistance}%`, backgroundColor: path.accentHex }} />
+          <div style={{ width: `${state.resistance}%`, backgroundColor: critical || defeated ? '#ff8072' : path.accentHex }} />
         </div>
+        {(critical || defeated) && <p className="critical-label" role="status">{defeated ? 'Direnç tükendi.' : 'Kritik direnç'}</p>}
       </header>
-      <section
-        className={`runner-stage${feedback ? feedback.delta < 0 ? ' feedback-negative' : ' feedback-positive' : ''}`}
-        style={{ borderColor: path.accentHex }}
-        aria-label="Karar alanı"
-      >
-        <div className="scene-wrap">
-          <RunnerScene resistance={state.resistance} surface={path.surfaceHex} accent={path.accentHex} progress={state.gateIndex / total} />
-          <span className="sprite-label">{spriteState}</span>
-          {feedback && <span className={`delta-badge ${feedback.delta < 0 ? 'delta-negative' : 'delta-positive'}`}>{feedback.delta > 0 ? '+' : ''}{feedback.delta}</span>}
-        </div>
+      <div className="avatar-caption">{spriteState}</div>
+      <section className={`runner-stage${feedback ? feedback.delta < 0 ? ' feedback-negative' : ' feedback-positive' : ''}`}
+        style={{ '--stage-accent': path.accentHex } as CSSProperties} aria-label="Karar alanı">
+        {feedback && <span className={`delta-badge ${feedback.delta < 0 ? 'delta-negative' : 'delta-positive'}`}>
+          {feedback.delta > 0 ? '+' : ''}{feedback.delta}</span>}
         {feedback ? (
           <div className="gate-feedback" role="status">
-            <p className="feedback-title">{feedback.label}</p>
-            <p>{feedback.note}</p>
-            <p className="feedback-hint">Devam etmek için dokun.</p>
+            <p className="feedback-title">{feedback.label}</p><p>{feedback.note}</p>
+            {!defeated && <p className="feedback-hint">Devam etmek için dokun.</p>}
           </div>
-        ) : gate ? (
+        ) : gate && !defeated ? (
           <div className="gate-content">
             <h2>{gate.prompt}</h2>
             <div className="gate-options">
