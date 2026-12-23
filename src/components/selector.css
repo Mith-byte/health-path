@@ -79,9 +79,9 @@
 .door-orbit .door-button:hover:not(:disabled) { filter: drop-shadow(0 0 5px #f2ce8399); }
 .door-bob { display: block; width: 100%; height: 100%; animation: door-bob 2.8s steps(6, end) infinite; }
 .door-orbit .door-art { width: 100%; height: 100%; }
-.orbit-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 10px 0; }
+.orbit-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 4px 0 2px; }
 .orbit-controls .reshuffle-button { min-width: 120px; }
-.door-section > .shuffle-button { width: auto; margin-top: 4px; }
+.door-section > .shuffle-button { width: auto; margin-top: 0; }
 @keyframes door-bob { 50% { transform: translateY(-4px); } }
 @media (prefers-reduced-motion: reduce) {
   .door-bob { animation: none !important; }

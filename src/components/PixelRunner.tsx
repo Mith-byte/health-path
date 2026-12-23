@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import type { CSSProperties, MouseEvent, PointerEvent } from 'react'
 import type { ChoiceRecord, GameState, Side } from '../types/game'
 import { playSound } from '../engine/sound'
+import SoundHeader from './SoundHeader'
 import './runner.css'
 
 type Props = {
@@ -182,7 +183,10 @@ export default function PixelRunner({ state, onChoose, onComplete, onReturn }: P
         <div className="runner-heading-row">
           <div><p className="club-label" style={{ color: path.accentHex }}>Health Path</p>
             <h1 ref={heading} tabIndex={-1}>{path.title}</h1></div>
-          <button className="reshuffle-button return-button" type="button" onClick={onReturn}>Kapılara Dön</button>
+          <div className="runner-actions">
+            <SoundHeader inline />
+            <button className="reshuffle-button return-button" type="button" onClick={onReturn}>Kapılara Dön</button>
+          </div>
         </div>
         <div className="hud-labels"><span>Adım {step}/{total}</span><span>Direnç {state.resistance}/100</span></div>
         <div className="resistance-track" role="progressbar" aria-label="Direnç" aria-valuemin={0} aria-valuemax={100} aria-valuenow={state.resistance}>

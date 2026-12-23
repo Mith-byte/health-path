@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { isMuted, setMuted, unlockAudio } from '../engine/sound'
 
-export default function SoundHeader() {
+export default function SoundHeader({ inline = false }: { inline?: boolean }) {
   const [muted, updateMuted] = useState(isMuted)
   useEffect(() => {
     const unlock = () => { void unlockAudio() }
@@ -22,9 +22,10 @@ export default function SoundHeader() {
     if (!next) void unlockAudio()
   }
 
+  const Wrapper = inline ? 'div' : 'header'
   return (
-    <header className="app-toolbar">
-      <div className="toolbar-inner">
+    <Wrapper className={inline ? 'sound-inline' : 'app-toolbar'}>
+      <div className={inline ? 'sound-inline-inner' : 'toolbar-inner'}>
         <button className="sound-toggle" type="button" aria-pressed={!muted}
           aria-label="Ses" onClick={toggle}>
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" shapeRendering="crispEdges">
@@ -36,6 +37,6 @@ export default function SoundHeader() {
           {muted ? 'Ses Kapalı' : 'Ses Açık'}
         </button>
       </div>
-    </header>
+    </Wrapper>
   )
 }
