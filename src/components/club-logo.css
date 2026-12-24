@@ -19,12 +19,8 @@
   pointer-events: none;
 }
 .selector-shell { display: flex; flex-direction: column; }
-.selector-club-logo {
-  display: flex;
-  justify-content: center;
-  margin-top: auto;
-  padding-top: 14px;
-}
+.selector-top-logo { width: clamp(108px, 34vw, 132px); }
+.selector-top-logo img { object-fit: contain; }
 .runner-brand-line { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .runner-brand-line .club-label { margin: 0; }
 .runner-club-logo { width: 96px; }

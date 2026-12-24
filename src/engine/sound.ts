@@ -12,6 +12,10 @@ const melodies: Record<SoundEffect, { notes: number[]; length: number }> = {
 let context: AudioContext | null = null
 let master: GainNode | null = null
 let muted: boolean | undefined
+let selectorMusic: GainNode | null = null
+let selectorTimer: ReturnType<typeof setTimeout> | null = null
+let selectorNote = 0
+let selectorGeneration = 0
 
 export function isMuted(): boolean {
   if (muted === undefined) {
@@ -71,4 +75,56 @@ export function playSound(effect: SoundEffect) {
   }).catch(() => {
     // Ses hataları oyun akışını etkilemez.
   })
+}
+
+/** Yumuşak, döngüsel seçici ezgisi; yalnızca kullanıcı hareketinden sonra başlatılır. */
+export function startSelectorMusic() {
+  if (isMuted() || selectorTimer !== null || selectorMusic) return
+  const generation = ++selectorGeneration
+  void unlockAudio().then(() => {
+    if (generation !== selectorGeneration || isMuted() || !context || !master || context.state !== 'running') return
+    selectorMusic = context.createGain()
+    selectorMusic.gain.setValueAtTime(0.0001, context.currentTime)
+    selectorMusic.gain.setTargetAtTime(0.22, context.currentTime, 0.25)
+    selectorMusic.connect(master)
+    selectorNote = 0
+    const melody = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 783.99, 698.46]
+    const bass = [130.81, 146.83, 174.61, 146.83]
+    const playNext = () => {
+      if (generation !== selectorGeneration || !context || !selectorMusic || isMuted()) return
+      const now = context.currentTime
+      const note = (frequency: number, type: OscillatorType, volume: number, duration: number) => {
+        const oscillator = context!.createOscillator()
+        const envelope = context!.createGain()
+        oscillator.type = type
+        oscillator.frequency.value = frequency
+        envelope.gain.setValueAtTime(0.0001, now)
+        envelope.gain.exponentialRampToValueAtTime(volume, now + 0.025)
+        envelope.gain.exponentialRampToValueAtTime(0.0001, now + duration)
+        oscillator.connect(envelope)
+        envelope.connect(selectorMusic!)
+        oscillator.onended = () => { oscillator.disconnect(); envelope.disconnect() }
+        oscillator.start(now)
+        oscillator.stop(now + duration + 0.02)
+      }
+      note(melody[selectorNote % melody.length], 'square', 0.035, 0.22)
+      if (selectorNote % 2 === 0) note(bass[Math.floor(selectorNote / 2) % bass.length], 'triangle', 0.025, 0.36)
+      selectorNote += 1
+      selectorTimer = setTimeout(playNext, 380)
+    }
+    playNext()
+  }).catch(() => { /* Ses kullanılamadığında seçici sessiz devam eder. */ })
+}
+
+export function stopSelectorMusic() {
+  selectorGeneration += 1
+  if (selectorTimer !== null) clearTimeout(selectorTimer)
+  selectorTimer = null
+  if (selectorMusic && context) {
+    const fading = selectorMusic
+    selectorMusic = null
+    fading.gain.cancelScheduledValues(context.currentTime)
+    fading.gain.setTargetAtTime(0.0001, context.currentTime, 0.035)
+    window.setTimeout(() => { try { fading.disconnect() } catch { /* Zaten ayrıldı. */ } }, 220)
+  }
 }

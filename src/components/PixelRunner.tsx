@@ -31,6 +31,25 @@ function RunnerScene({ resistance, surface, accent }: { resistance: number; surf
           <rect width="100%" height="100%" fill="url(#ground-tiles)" />
         </svg>
       </div>
+      <svg className="roadside-scenery" viewBox="0 0 360 800" preserveAspectRatio="none" shapeRendering="crispEdges">
+        <defs>
+          <pattern id="side-details" width="360" height="160" patternUnits="userSpaceOnUse">
+            <g fill="#173c3b" opacity=".56">
+              <path d="M18 30h5v-5h5v5h5v5h5v10h-5v5H18v-5h-5V35h5zM45 112h5v-5h6v5h4v10h-4v5H45v-5h-4v-8h4z" />
+              <path d="M322 66h5v-5h6v5h5v10h-5v5h-11v-5h-4v-8h4zM294 132h5v-5h5v5h5v8h-5v5h-10v-5h-4v-6h4z" />
+            </g>
+            <g fill="#729385" opacity=".48">
+              <path d="M6 12h3v22h-3zM28 12h3v22h-3zM3 18h31v3H3zM3 27h31v3H3z" />
+              <path d="M326 114h3v22h-3zM348 114h3v22h-3zM323 120h31v3h-31zM323 129h31v3h-31z" />
+            </g>
+            <g fill="#b49a68" opacity=".42">
+              <path d="M52 52h15v12H52zM55 55h9v6h-9zM58 64h3v8h-3z" />
+              <path d="M294 20h15v12h-15zM297 23h9v6h-9zM300 32h3v8h-3z" />
+            </g>
+          </pattern>
+        </defs>
+        <g className="scenery-motion"><rect x="0" y="-160" width="360" height="960" fill="url(#side-details)" /></g>
+      </svg>
       <div className="road-strip">
         <svg className="road-tiles" viewBox="0 0 320 800" preserveAspectRatio="none" shapeRendering="crispEdges">
           <defs>

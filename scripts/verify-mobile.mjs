@@ -83,6 +83,20 @@ try {
   assert.equal(manifest.data.display, 'standalone')
   assert.equal(manifest.data.lang, 'tr')
   assert.ok(manifest.icons.includes('192x192') && manifest.icons.includes('512x512'))
+  const selectorLogo = page.locator('.selector-header .club-logo img')
+  assert.equal(await selectorLogo.count(), 1)
+  assert.equal(await selectorLogo.getAttribute('alt'), 'Dokuz Eylül Rotaract Kulübü')
+  assert.match(await selectorLogo.evaluate((image) => getComputedStyle(image).filter), /brightness\(0\).*invert\(1\)/)
+  assert.equal(await page.getByRole('button', { name: 'Kapıları Yeniden Karıştır' }).count(), 0)
+  assert.equal(await page.getByText('Ses Açık', { exact: true }).count(), 0)
+  assert.equal(await page.getByText('Ses Kapalı', { exact: true }).count(), 0)
+  const selectorControls = await page.locator('.orbit-controls > *').evaluateAll((items) => items.map((item) => {
+    const rect = item.getBoundingClientRect()
+    return { top: rect.top, width: rect.width, height: rect.height }
+  }))
+  assert.equal(selectorControls.length, 3)
+  assert.ok(selectorControls.every((item) => item.height >= 44 && item.width >= 44))
+  assert.ok(selectorControls.every((item) => Math.abs(item.top - selectorControls[0].top) < 2), 'Seçici kontrolleri tek satırda olmalı')
   await checkLayout()
   const orbit = await page.locator('.door-orbit').boundingBox()
   assert.ok(orbit)
@@ -95,6 +109,10 @@ try {
     const radius = Math.hypot(center.x - orbit.x - orbit.width / 2, center.y - orbit.y - orbit.height / 2)
     assert.ok(Math.abs(radius - orbit.width * .38) < 3, 'Kapılar aynı çemberde olmalı')
   }
+  const hub = await page.locator('.orbit-runner').boundingBox()
+  assert.ok(hub)
+  assert.ok(Math.hypot(hub.x + hub.width / 2 - orbit.x - orbit.width / 2, hub.y + hub.height / 2 - orbit.y - orbit.height / 2) < 2,
+    'Karakter kapı çemberinin merkezinde başlamalı')
   const cdp = await context.newCDPSession(page)
   const ringX = orbit.x + orbit.width / 2
   const ringY = orbit.y + orbit.height * .12
@@ -105,16 +123,22 @@ try {
   const angle = await page.locator('.door-orbit').evaluate((element) => parseFloat(element.style.getPropertyValue('--orbit-angle')))
   await page.getByRole('button', { name: 'Sağa Döndür →' }).tap()
   assert.equal(await page.locator('.door-orbit').evaluate((element) => parseFloat(element.style.getPropertyValue('--orbit-angle'))), angle + 36)
-  await page.getByRole('button', { name: 'Ses', exact: true }).tap()
+  const selectorSound = page.locator('.selector-shell .sound-toggle')
+  await selectorSound.tap()
   await page.reload()
-  assert.equal(await page.getByRole('button', { name: 'Ses', exact: true }).getAttribute('aria-pressed'), 'false')
-  await page.getByRole('button', { name: 'Ses', exact: true }).tap()
+  assert.equal(await page.locator('.selector-shell .sound-toggle').getAttribute('aria-pressed'), 'false')
+  await page.locator('.selector-shell .sound-toggle').tap()
   await page.locator('.door-button').first().tap()
+  assert.ok(await page.locator('.orbit-runner.is-walking').count(), 'Kapı seçiminde karakter yürümeli')
+  assert.match(await page.locator('.orbit-runner').evaluate((el) => getComputedStyle(el).transitionDuration), /0\.46s/)
+  assert.equal(await page.getByRole('button', { name: 'Sağa Döndür →' }).isDisabled(), true, 'Döndürme kilitlenmeli')
   await page.locator('.gate-options').waitFor()
   await checkLayout()
 
   const scene = await page.locator('.scene-wrap').boundingBox()
   assert.ok(scene)
+  assert.equal(await page.locator('.roadside-scenery').count(), 1)
+  assert.equal(await page.locator('.scenery-motion').evaluate((el) => getComputedStyle(el).animationDuration), '3.2s')
   const x = scene.x + scene.width / 2 - 30
   const y = scene.y + scene.height / 2
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
@@ -168,6 +192,7 @@ try {
       assert.ok(await page.locator('.danger-edges').isVisible())
       assert.equal(await page.locator('.runner-critical').evaluate((el) => getComputedStyle(el).getPropertyValue('--travel-time').trim()), '7s')
       assert.equal(await page.locator('.road-motion').evaluate((el) => getComputedStyle(el).animationDuration), '7s')
+      assert.equal(await page.locator('.scenery-motion').evaluate((el) => getComputedStyle(el).animationDuration), '7s')
       assert.equal(await page.locator('.avatar-bob').evaluate((el) => getComputedStyle(el).animationDuration), '0.9s')
     }
     await tapCenter('.gate-feedback')

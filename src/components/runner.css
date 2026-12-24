@@ -23,6 +23,8 @@
   pointer-events: none;
 }
 .ground-scroll { position: absolute; inset: -96px 0 0; animation: ground-scroll var(--ground-time) steps(12, end) infinite; }
+.roadside-scenery { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .72; }
+.scenery-motion { transform-box: view-box; animation: road-scroll var(--travel-time) steps(16, end) infinite; }
 .road-strip {
   position: absolute;
   top: 0;
@@ -143,7 +145,7 @@
 }
 .runner-defeated .avatar-bob, .runner-defeated .walk-leg-left, .runner-defeated .walk-leg-right,
 .runner-defeated .walk-arm-left, .runner-defeated .walk-arm-right, .runner-defeated .road-motion,
-.runner-defeated .ground-scroll { animation: none; }
+.runner-defeated .ground-scroll, .runner-defeated .scenery-motion { animation: none; }
 .runner-defeated .scene-wrap, .runner-defeated .runner-hud, .runner-defeated .runner-stage { animation: screen-tremor .35s steps(4, end); }
 .defeat-flash { position: absolute; inset: 0; background: #c83c3c; animation: defeat-flash .9s ease-out forwards; }
 .empty-path { width: min(calc(100% - 28px), 600px); margin: auto; padding: 20px; background: #214844; border: 3px solid #729385; }
@@ -167,7 +169,7 @@
   .gate-options button { padding: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ground-scroll, .road-motion, .avatar-bob, .walk-leg-left, .walk-leg-right, .walk-arm-left, .walk-arm-right,
+  .ground-scroll, .road-motion, .scenery-motion, .avatar-bob, .walk-leg-left, .walk-leg-right, .walk-arm-left, .walk-arm-right,
   .danger-edges, .runner-defeated .avatar-body, .runner-defeated .scene-wrap, .runner-defeated .runner-hud,
   .runner-defeated .runner-stage, .defeat-flash { animation: none !important; }
   .runner-defeated .avatar-body { transform: rotate(82deg); }

@@ -2,9 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, PointerEvent } from 'react'
 import { DISEASE_PATHS } from '../data/paths'
 import { shuffle } from '../engine/shuffle'
-import { playSound } from '../engine/sound'
+import { playSound, startSelectorMusic, stopSelectorMusic } from '../engine/sound'
 import PixelMark from './PixelMark'
 import ClubLogo from './ClubLogo'
+import SoundHeader from './SoundHeader'
 import type { DiseasePath } from '../types/game'
 import './selector.css'
 
@@ -45,7 +46,7 @@ function Compass() {
 type Drag = { x: number; y: number; angle: number; moved: boolean; id: number }
 
 export default function PathSelector({ onSelect }: { onSelect: (path: DiseasePath) => void }) {
-  const [doors, setDoors] = useState(() => shuffle(DISEASE_PATHS))
+  const [doors] = useState(() => shuffle(DISEASE_PATHS))
   const [opening, setOpening] = useState<number | null>(null)
   const [announcement, setAnnouncement] = useState('')
   const [angle, setAngle] = useState(0)
@@ -60,6 +61,19 @@ export default function PathSelector({ onSelect }: { onSelect: (path: DiseasePat
   useEffect(() => () => {
     if (timer.current !== null) clearTimeout(timer.current)
     if (crestTimer.current !== null) clearTimeout(crestTimer.current)
+    stopSelectorMusic()
+  }, [])
+
+  useEffect(() => {
+    const beginMusic = () => startSelectorMusic()
+    document.addEventListener('pointerup', beginMusic, true)
+    document.addEventListener('touchend', beginMusic, true)
+    document.addEventListener('keydown', beginMusic, true)
+    return () => {
+      document.removeEventListener('pointerup', beginMusic, true)
+      document.removeEventListener('touchend', beginMusic, true)
+      document.removeEventListener('keydown', beginMusic, true)
+    }
   }, [])
 
   useEffect(() => { window.scrollTo(0, 0) }, [])
@@ -68,20 +82,19 @@ export default function PathSelector({ onSelect }: { onSelect: (path: DiseasePat
     if (timer.current !== null) return
     playSound('door')
     setOpening(index)
+    const position = index * 360 / doors.length - 90 + angle
+    const radians = position * Math.PI / 180
+    const walkX = `${35 * Math.cos(radians)}%`
+    const walkY = `${35 * Math.sin(radians)}%`
     setAnnouncement(`${index + 1} numaralı kapı açılıyor.`)
+    const runner = orbit.current?.querySelector<HTMLElement>('.orbit-runner')
+    runner?.style.setProperty('--walk-x', walkX)
+    runner?.style.setProperty('--walk-y', walkY)
+    runner?.classList.add('is-walking')
     timer.current = setTimeout(() => {
       timer.current = null
       onSelect(doors[index])
-    }, 400)
-  }
-
-  function reshuffle() {
-    if (timer.current !== null) clearTimeout(timer.current)
-    timer.current = null
-    setOpening(null)
-    setDoors(shuffle(DISEASE_PATHS))
-    setAngle(0)
-    setAnnouncement('Kapılar yeniden karıştırıldı.')
+    }, 460)
   }
 
   function pulseCrest() {
@@ -123,12 +136,15 @@ export default function PathSelector({ onSelect }: { onSelect: (path: DiseasePat
   return (
     <main className="selector-shell">
       <header className="selector-header">
+        <ClubLogo className="selector-top-logo" />
+      </header>
+      <div className="selector-hero">
         <button type="button" className={`emblem-button${crestPulse ? ' crest-pulsing' : ''}`}
           aria-label="HP armasını canlandır" onClick={pulseCrest}>
           <PixelMark className="pixel-emblem" />
         </button>
         <h1>Health Path</h1>
-      </header>
+      </div>
       <section className="door-section" aria-label="Gizemli kapılar">
         <p className="selector-prompt">Bir kapı seç, şansına hangi patika çıkacak?</p>
         <div ref={orbit} className={`door-orbit${dragging ? ' orbit-dragging' : ''}`}
@@ -143,6 +159,16 @@ export default function PathSelector({ onSelect }: { onSelect: (path: DiseasePat
           }}>
           <div className="orbit-guide" aria-hidden="true" />
           <div className="orbit-center"><Compass /><span>Kapı Seç</span></div>
+          <div className="orbit-runner" aria-hidden="true">
+            <svg viewBox="0 0 32 44" shapeRendering="crispEdges">
+              <path fill="#102929" d="M9 2h14v3h3v12h-3v4h5v5h2v8h-6v7h-8v-8h-4v8H6v-7H3v-9h3v-5h5v-4H8V5h1z" />
+              <path fill="#f2ce83" d="M10 5h12v3h2v8h-3v3H11v-3H9V8h1z" />
+              <path fill="#214844" d="M12 9h3v3h-3zM18 9h3v3h-3z" />
+              <path fill="#70aeb2" d="M9 21h14v11H8V25h1z" />
+              <path fill="#e4ac78" d="M6 32h8v4H6zM18 32h8v4h-8z" />
+            </svg>
+            <span className="runner-seal" />
+          </div>
           <div className="orbit-rotor">
             {doors.map((_, index) => {
               const position = index * Math.PI * 2 / doors.length - Math.PI / 2
@@ -160,13 +186,12 @@ export default function PathSelector({ onSelect }: { onSelect: (path: DiseasePat
           </div>
         </div>
         <div className="orbit-controls" aria-label="Kapıları döndür">
-          <button className="reshuffle-button" type="button" onClick={() => setAngle((value) => value - 36)}>← Sola Döndür</button>
-          <button className="reshuffle-button" type="button" onClick={() => setAngle((value) => value + 36)}>Sağa Döndür →</button>
+          <button className="reshuffle-button" type="button" disabled={opening !== null} onClick={() => setAngle((value) => value - 36)}>← Sola Döndür</button>
+          <button className="reshuffle-button" type="button" disabled={opening !== null} onClick={() => setAngle((value) => value + 36)}>Sağa Döndür →</button>
+          <SoundHeader inline iconOnly onUnmute={startSelectorMusic} />
         </div>
-        <button className="reshuffle-button shuffle-button" type="button" onClick={reshuffle}>Kapıları Yeniden Karıştır</button>
         <p className="sr-only" role="status">{announcement}</p>
       </section>
-      <div className="selector-club-logo"><ClubLogo /></div>
     </main>
   )
 }

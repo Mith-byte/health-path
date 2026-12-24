@@ -1,9 +1,16 @@
 .selector-shell .selector-header {
   display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 62px;
+  padding: 3px 0;
+}
+.selector-shell .selector-hero {
+  display: flex;
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  padding: 0 0 14px;
+  padding: 0 0 10px;
 }
 .emblem-button {
   display: grid;
@@ -46,6 +53,24 @@
   font: 700 11px/1.2 ui-monospace, monospace;
   pointer-events: none;
 }
+.orbit-runner {
+  --walk-x: 0%;
+  --walk-y: 0%;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 3;
+  width: clamp(28px, 8vw, 42px);
+  aspect-ratio: 32 / 44;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  transition: left .46s steps(6, end), top .46s steps(6, end);
+}
+.orbit-runner.is-walking { left: calc(50% + var(--walk-x)); top: calc(50% + var(--walk-y)); }
+.orbit-runner svg { position: relative; z-index: 1; display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(2px 3px 0 #10292999); }
+.orbit-runner.is-walking svg { animation: hub-walk .12s steps(2, end) infinite; }
+.runner-seal { position: absolute; inset: -8%; border: 2px solid #f2ce83; opacity: 0; transform: scale(.7); }
+.orbit-runner.is-walking .runner-seal { animation: entry-seal .46s steps(5, end) both; }
 .orbit-compass { width: 52%; max-width: 68px; image-rendering: pixelated; }
 .orbit-rotor {
   position: absolute;
@@ -79,11 +104,14 @@
 .door-orbit .door-button:hover:not(:disabled) { filter: drop-shadow(0 0 5px #f2ce8399); }
 .door-bob { display: block; width: 100%; height: 100%; animation: door-bob 2.8s steps(6, end) infinite; }
 .door-orbit .door-art { width: 100%; height: 100%; }
-.orbit-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 4px 0 2px; }
-.orbit-controls .reshuffle-button { min-width: 120px; }
-.door-section > .shuffle-button { width: auto; margin-top: 0; }
+.orbit-controls { display: flex; flex-wrap: nowrap; align-items: center; justify-content: center; gap: 6px; width: 100%; margin: 4px 0 2px; }
+.orbit-controls > button.reshuffle-button { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 8px 5px; font-size: clamp(10px, 3vw, 12px); white-space: nowrap; }
+.orbit-controls .sound-toggle.sound-icon-only { flex: 0 0 46px; width: 46px; min-width: 46px; height: 46px; min-height: 46px; justify-content: center; gap: 0; padding: 8px; font-size: 0; }
 @keyframes door-bob { 50% { transform: translateY(-4px); } }
+@keyframes hub-walk { 50% { transform: translateY(-2px) translateX(1px); } }
+@keyframes entry-seal { 35% { opacity: .85; transform: scale(.85); } 100% { opacity: 0; transform: scale(1.45); } }
 @media (prefers-reduced-motion: reduce) {
   .door-bob { animation: none !important; }
-  .orbit-rotor, .door-orbit .door-button { transition: none !important; }
+  .orbit-rotor, .door-orbit .door-button, .orbit-runner { transition: none !important; }
+  .orbit-runner.is-walking svg, .orbit-runner.is-walking .runner-seal { animation: none !important; }
 }

@@ -67,10 +67,11 @@ export default function App() {
   }
 
   const showingRunner = Boolean(game.activePath && entryReady && !(game.status !== 'running' && feedbackComplete))
+  const showingSelector = !game.activePath
 
   return (
     <div className="app-frame">
-      {!showingRunner && <SoundHeader />}
+      {!showingRunner && !showingSelector && <SoundHeader />}
       {!game.activePath ? (
         <PathSelector key={selectorKey} onSelect={selectPath} />
       ) : !entryReady ? (
