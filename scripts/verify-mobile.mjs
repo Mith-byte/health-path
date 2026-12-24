@@ -153,8 +153,6 @@ try {
   await selectorSound.click()
   await page.reload()
   assert.equal(await page.locator('.selector-shell .sound-toggle').getAttribute('aria-pressed'), 'false')
-  await page.locator('.selector-shell .sound-toggle').click()
-  await page.waitForFunction(() => document.querySelector('.selector-shell .sound-toggle')?.getAttribute('aria-pressed') === 'true')
   await page.locator('.door-button').first().tap()
   assert.ok(await page.locator('.orbit-runner.is-walking').count(), 'Kapı seçiminde karakter yürümeli')
   assert.match(await page.locator('.orbit-runner').evaluate((el) => getComputedStyle(el).transitionDuration), /0\.46s/)
@@ -162,7 +160,9 @@ try {
   await page.locator('.gate-options').waitFor()
   await checkLayout()
   const runnerSound = page.locator('.runner-interaction .sound-toggle')
-  assert.equal(await runnerSound.getAttribute('aria-pressed'), 'true', 'Ses tercihi seçiciden koşu ekranına taşınmalı')
+  assert.equal(await runnerSound.getAttribute('aria-pressed'), 'false', 'Sessiz tercih seçiciden koşu ekranına taşınmalı')
+  await runnerSound.click()
+  await page.waitForFunction(() => document.querySelector('.runner-interaction .sound-toggle')?.getAttribute('aria-pressed') === 'true')
   await runnerSound.click()
   await page.waitForFunction(() => document.querySelector('.runner-interaction .sound-toggle')?.getAttribute('aria-pressed') === 'false')
   assert.equal(await page.evaluate(() => localStorage.getItem('sifa-yolu-muted')), 'true')
@@ -260,7 +260,22 @@ try {
   await page.goto(`${base}?path=astim-akut-atak`)
   await page.locator('.gate-options').waitFor()
   await checkLayout()
-  console.log('360 piksel mobil görünüm, dokunma, ses tercihi, kopyalama ve çevrim dışı açılış doğrulandı.')
+  await context.setOffline(false)
+  await page.evaluate(() => localStorage.setItem('sifa-yolu-muted', 'false'))
+  await page.addInitScript(() => {
+    const NativeAudioContext = window.AudioContext
+    if (NativeAudioContext) {
+      class BlockedAudioContext extends NativeAudioContext {
+        resume() { return new Promise(() => {}) }
+      }
+      Object.defineProperty(window, 'AudioContext', { configurable: true, value: BlockedAudioContext })
+    }
+  })
+  await page.goto(base)
+  await page.locator('.door-button').first().tap()
+  await page.locator('.entry-panel').waitFor()
+  assert.equal(await page.locator('.selector-shell').count(), 0, 'Ses kilidi kapı girişini engellememeli')
+  console.log('360 piksel görünüm, mute kalıcılığı, ses kilidi zaman aşımı ve çevrim dışı açılış doğrulandı.')
   await context.close()
 } finally {
   await browser?.close()

@@ -1,8 +1,9 @@
-export type SoundEffect = 'door' | 'positive' | 'negative' | 'stable' | 'warning'
+export type SoundEffect = 'door' | 'entry' | 'positive' | 'negative' | 'stable' | 'warning'
 
 const STORAGE_KEY = 'sifa-yolu-muted'
 const melodies: Record<SoundEffect, { notes: number[]; length: number }> = {
   door: { notes: [392, 523.25, 659.25], length: 0.09 },
+  entry: { notes: [523.25, 659.25], length: 0.105 },
   positive: { notes: [523.25, 659.25], length: 0.09 },
   negative: { notes: [392, 329.63], length: 0.11 },
   stable: { notes: [523.25, 659.25, 783.99, 1046.5], length: 0.12 },
@@ -17,6 +18,7 @@ let selectorTimer: ReturnType<typeof setTimeout> | null = null
 let selectorNote = 0
 let selectorGeneration = 0
 let selectorStarting = false
+let audioUnlockPromise: Promise<boolean> | null = null
 
 export function isMuted(): boolean {
   if (muted === undefined) {
@@ -33,30 +35,55 @@ export function setMuted(value: boolean) {
   }
 }
 
-/** Tarayıcı izin verirse ilk kullanıcı hareketinde ses bağlamını açar. */
-export async function unlockAudio(): Promise<void> {
-  if (isMuted()) return
-  try {
-    if (!context) {
-      const AudioContextClass = window.AudioContext ||
-        (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
-      if (!AudioContextClass) return
-      context = new AudioContextClass()
-      master = context.createGain()
-      const limiter = context.createDynamicsCompressor()
-      limiter.threshold.value = -9
-      limiter.knee.value = 10
-      limiter.ratio.value = 12
-      limiter.attack.value = 0.003
-      limiter.release.value = 0.14
-      master.gain.value = 0.95
-      master.connect(limiter)
-      limiter.connect(context.destination)
+/** Tek paylaşılan kilit açma denemesi; kısıtlı tarayıcıda en geç 220 ms'de sonuçlanır. */
+export function ensureAudioUnlocked(): Promise<boolean> {
+  if (isMuted()) return Promise.resolve(false)
+  if (context?.state === 'running') return Promise.resolve(true)
+  if (audioUnlockPromise) return audioUnlockPromise
+
+  let shared: Promise<boolean>
+  const attempt = new Promise<boolean>((resolve) => {
+    let settled = false
+    const finish = (unlocked: boolean) => {
+      if (settled) return
+      settled = true
+      window.clearTimeout(timeout)
+      resolve(unlocked && !isMuted() && context?.state === 'running')
     }
-    if (context.state === 'suspended') await context.resume()
-  } catch {
-    // Ses kullanılamadığında oyun sessiz devam eder.
-  }
+    const timeout = window.setTimeout(() => finish(false), 220)
+    try {
+      if (!context) {
+        const AudioContextClass = window.AudioContext ||
+          (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+        if (!AudioContextClass) { finish(false); return }
+        context = new AudioContextClass()
+        master = context.createGain()
+        const limiter = context.createDynamicsCompressor()
+        limiter.threshold.value = -9
+        limiter.knee.value = 10
+        limiter.ratio.value = 12
+        limiter.attack.value = 0.003
+        limiter.release.value = 0.14
+        master.gain.value = 0.95
+        master.connect(limiter)
+        limiter.connect(context.destination)
+      }
+      if (context.state === 'running') { finish(true); return }
+      void context.resume().then(() => finish(true), () => finish(false))
+    } catch {
+      finish(false)
+    }
+  })
+  shared = attempt.finally(() => {
+    if (audioUnlockPromise === shared) audioUnlockPromise = null
+  })
+  audioUnlockPromise = shared
+  return shared
+}
+
+/** Geriye dönük sarmalayıcı; mevcut çağrılar aynı paylaşılan kilit açmayı kullanır. */
+export async function unlockAudio(): Promise<void> {
+  await ensureAudioUnlocked()
 }
 
 export function playSound(effect: SoundEffect) {
@@ -90,9 +117,9 @@ export function startSelectorMusic() {
   if (isMuted() || selectorTimer !== null || selectorMusic || selectorStarting) return
   selectorStarting = true
   const generation = ++selectorGeneration
-  void unlockAudio().then(() => {
+  void ensureAudioUnlocked().then((unlocked) => {
     if (generation === selectorGeneration) selectorStarting = false
-    if (generation !== selectorGeneration || isMuted() || !context || !master || context.state !== 'running') return
+    if (!unlocked || generation !== selectorGeneration || isMuted() || !context || !master || context.state !== 'running') return
     selectorMusic = context.createGain()
     selectorMusic.gain.setValueAtTime(0.0001, context.currentTime)
     selectorMusic.gain.setTargetAtTime(0.34, context.currentTime, 0.25)

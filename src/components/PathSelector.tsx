@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, PointerEvent } from 'react'
 import { DISEASE_PATHS } from '../data/paths'
 import { shuffle } from '../engine/shuffle'
-import { playSound, startSelectorMusic, stopSelectorMusic, unlockAudio } from '../engine/sound'
+import { ensureAudioUnlocked, isMuted, playSound, startSelectorMusic, stopSelectorMusic } from '../engine/sound'
 import PixelMark from './PixelMark'
 import ClubLogo from './ClubLogo'
 import SoundHeader from './SoundHeader'
@@ -54,6 +54,7 @@ export default function PathSelector({ onSelect }: { onSelect: (path: DiseasePat
   const [crestPulse, setCrestPulse] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const crestTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const doorSelecting = useRef(false)
   const orbit = useRef<HTMLDivElement>(null)
   const drag = useRef<Drag | null>(null)
   const suppressClick = useRef(false)
@@ -67,7 +68,7 @@ export default function PathSelector({ onSelect }: { onSelect: (path: DiseasePat
   useEffect(() => {
     // Attempt immediately; gesture handlers retry inside the browser's activation window.
     startSelectorMusic()
-    const unlockAndStart = () => { void unlockAudio().then(() => startSelectorMusic()) }
+    const unlockAndStart = () => { void ensureAudioUnlocked().then((unlocked) => { if (unlocked) startSelectorMusic() }) }
     const resumeWhenVisible = () => { if (document.visibilityState === 'visible') unlockAndStart() }
     document.addEventListener('pointerdown', unlockAndStart, true)
     document.addEventListener('touchstart', unlockAndStart, true)
@@ -83,11 +84,17 @@ export default function PathSelector({ onSelect }: { onSelect: (path: DiseasePat
 
   useEffect(() => { window.scrollTo(0, 0) }, [])
 
-  function selectDoor(index: number) {
-    if (timer.current !== null) return
-    playSound('door')
-    stopSelectorMusic()
+  async function selectDoor(index: number) {
+    if (doorSelecting.current || timer.current !== null) return
+    doorSelecting.current = true
     setOpening(index)
+    const unlocked = await ensureAudioUnlocked()
+    if (unlocked && !isMuted()) {
+      startSelectorMusic()
+      playSound('entry')
+      await new Promise((resolve) => window.setTimeout(resolve, 220))
+    }
+    stopSelectorMusic()
     const position = index * 360 / doors.length - 90 + angle
     const radians = position * Math.PI / 180
     const walkX = `${35 * Math.cos(radians)}%`
@@ -115,7 +122,7 @@ export default function PathSelector({ onSelect }: { onSelect: (path: DiseasePat
   }
 
   function beginDrag(event: PointerEvent<HTMLDivElement>) {
-    if (!event.isPrimary || event.button !== 0 || opening !== null) return
+    if (!event.isPrimary || event.button !== 0 || opening !== null || doorSelecting.current) return
     suppressClick.current = false
     drag.current = { x: event.clientX, y: event.clientY, angle: polarAngle(event.clientX, event.clientY), moved: false, id: event.pointerId }
   }
