@@ -37,7 +37,7 @@
 .road-motion { transform-box: view-box; animation: road-scroll var(--travel-time) steps(16, end) infinite; }
 .runner-avatar {
   position: absolute;
-  top: 35%;
+  top: 38%;
   left: 50%;
   width: clamp(58px, 17vw, 100px);
   transform: translate(-50%, -50%);
@@ -53,7 +53,7 @@
 .walk-leg-right, .walk-arm-left { animation-delay: calc(var(--walk-time) / -2); }
 .avatar-caption {
   position: absolute;
-  top: calc(35% + clamp(48px, 13vw, 84px));
+  top: calc(38% + clamp(48px, 13vw, 84px));
   left: 50%;
   transform: translateX(-50%);
   z-index: 1;

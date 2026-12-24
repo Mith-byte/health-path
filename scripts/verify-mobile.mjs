@@ -53,6 +53,29 @@ try {
     assert.ok(layout.scrollWidth <= 360, `Yatay taşma: ${layout.scrollWidth}`)
     assert.deepEqual(layout.small, [], 'Dokunma hedefi 44 pikselden küçük')
     assert.equal(layout.logoOverlap, false, 'Kulüp logosu bir düğmeyle çakışıyor')
+    if (await page.locator('.runner-interaction').count()) {
+      const overlaps = await page.evaluate(() => {
+        const selectors = ['.runner-avatar', '.avatar-caption', '.runner-hud', '.gate-content', '.gate-feedback', '.control-hint']
+        const boxes = Object.fromEntries(selectors.map((selector) => {
+          const element = document.querySelector(selector)
+          if (!element) return [selector, null]
+          const rect = element.getBoundingClientRect()
+          return [selector, { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom }]
+        }))
+        const intersects = (a, b) => Boolean(a && b && a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top)
+        return {
+          avatarHud: intersects(boxes['.runner-avatar'], boxes['.runner-hud']),
+          badgeHud: intersects(boxes['.avatar-caption'], boxes['.runner-hud']),
+          avatarCards: intersects(boxes['.runner-avatar'], boxes['.gate-content'] || boxes['.gate-feedback']),
+          badgeCards: intersects(boxes['.avatar-caption'], boxes['.gate-content'] || boxes['.gate-feedback']),
+          avatarHint: intersects(boxes['.runner-avatar'], boxes['.control-hint']),
+          badgeHint: intersects(boxes['.avatar-caption'], boxes['.control-hint']),
+        }
+      })
+      assert.deepEqual(overlaps, {
+        avatarHud: false, badgeHud: false, avatarCards: false, badgeCards: false, avatarHint: false, badgeHint: false,
+      }, `Koşucu ve durum rozeti diğer arayüzlerle çakışıyor: ${JSON.stringify(overlaps)}`)
+    }
   }
   async function tapCenter(selector) {
     const box = await page.locator(selector).boundingBox()
@@ -122,7 +145,10 @@ try {
   assert.ok(await page.locator('.door-orbit').evaluate((element) => parseFloat(element.style.getPropertyValue('--orbit-angle')) !== 0))
   const angle = await page.locator('.door-orbit').evaluate((element) => parseFloat(element.style.getPropertyValue('--orbit-angle')))
   await page.getByRole('button', { name: 'Sağa Döndür →' }).tap()
-  assert.equal(await page.locator('.door-orbit').evaluate((element) => parseFloat(element.style.getPropertyValue('--orbit-angle'))), angle + 36)
+  await page.waitForFunction((expected) => {
+    const orbitElement = document.querySelector('.door-orbit')
+    return orbitElement && parseFloat(orbitElement.style.getPropertyValue('--orbit-angle')) === expected
+  }, angle + 36)
   const selectorSound = page.locator('.selector-shell .sound-toggle')
   await selectorSound.tap()
   await page.reload()
