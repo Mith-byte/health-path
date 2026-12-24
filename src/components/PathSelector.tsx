@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, PointerEvent } from 'react'
 import { DISEASE_PATHS } from '../data/paths'
 import { shuffle } from '../engine/shuffle'
-import { playSound, startSelectorMusic, stopSelectorMusic } from '../engine/sound'
+import { playSound, startSelectorMusic, stopSelectorMusic, unlockAudio } from '../engine/sound'
 import PixelMark from './PixelMark'
 import ClubLogo from './ClubLogo'
 import SoundHeader from './SoundHeader'
@@ -65,14 +65,19 @@ export default function PathSelector({ onSelect }: { onSelect: (path: DiseasePat
   }, [])
 
   useEffect(() => {
-    const beginMusic = () => startSelectorMusic()
-    document.addEventListener('pointerup', beginMusic, true)
-    document.addEventListener('touchend', beginMusic, true)
-    document.addEventListener('keydown', beginMusic, true)
+    // Attempt immediately; gesture handlers retry inside the browser's activation window.
+    startSelectorMusic()
+    const unlockAndStart = () => { void unlockAudio().then(() => startSelectorMusic()) }
+    const resumeWhenVisible = () => { if (document.visibilityState === 'visible') unlockAndStart() }
+    document.addEventListener('pointerdown', unlockAndStart, true)
+    document.addEventListener('touchstart', unlockAndStart, true)
+    document.addEventListener('keydown', unlockAndStart, true)
+    document.addEventListener('visibilitychange', resumeWhenVisible, true)
     return () => {
-      document.removeEventListener('pointerup', beginMusic, true)
-      document.removeEventListener('touchend', beginMusic, true)
-      document.removeEventListener('keydown', beginMusic, true)
+      document.removeEventListener('pointerdown', unlockAndStart, true)
+      document.removeEventListener('touchstart', unlockAndStart, true)
+      document.removeEventListener('keydown', unlockAndStart, true)
+      document.removeEventListener('visibilitychange', resumeWhenVisible, true)
     }
   }, [])
 
@@ -81,6 +86,7 @@ export default function PathSelector({ onSelect }: { onSelect: (path: DiseasePat
   function selectDoor(index: number) {
     if (timer.current !== null) return
     playSound('door')
+    stopSelectorMusic()
     setOpening(index)
     const position = index * 360 / doors.length - 90 + angle
     const radians = position * Math.PI / 180

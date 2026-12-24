@@ -16,6 +16,7 @@ let selectorMusic: GainNode | null = null
 let selectorTimer: ReturnType<typeof setTimeout> | null = null
 let selectorNote = 0
 let selectorGeneration = 0
+let selectorStarting = false
 
 export function isMuted(): boolean {
   if (muted === undefined) {
@@ -28,7 +29,7 @@ export function setMuted(value: boolean) {
   muted = value
   try { localStorage.setItem(STORAGE_KEY, String(value)) } catch { /* Tercih oturumda korunur. */ }
   if (context && master) {
-    master.gain.setTargetAtTime(value ? 0 : 0.7, context.currentTime, 0.015)
+    master.gain.setTargetAtTime(value ? 0 : 0.95, context.currentTime, 0.015)
   }
 }
 
@@ -42,8 +43,15 @@ export async function unlockAudio(): Promise<void> {
       if (!AudioContextClass) return
       context = new AudioContextClass()
       master = context.createGain()
-      master.gain.value = 0.7
-      master.connect(context.destination)
+      const limiter = context.createDynamicsCompressor()
+      limiter.threshold.value = -9
+      limiter.knee.value = 10
+      limiter.ratio.value = 12
+      limiter.attack.value = 0.003
+      limiter.release.value = 0.14
+      master.gain.value = 0.95
+      master.connect(limiter)
+      limiter.connect(context.destination)
     }
     if (context.state === 'suspended') await context.resume()
   } catch {
@@ -64,7 +72,7 @@ export function playSound(effect: SoundEffect) {
       oscillator.type = 'triangle'
       oscillator.frequency.value = frequency
       envelope.gain.setValueAtTime(0.001, time)
-      envelope.gain.exponentialRampToValueAtTime(0.055, time + 0.015)
+      envelope.gain.exponentialRampToValueAtTime(0.09, time + 0.015)
       envelope.gain.exponentialRampToValueAtTime(0.001, time + length)
       oscillator.connect(envelope)
       envelope.connect(master!)
@@ -79,13 +87,15 @@ export function playSound(effect: SoundEffect) {
 
 /** Yumuşak, döngüsel seçici ezgisi; yalnızca kullanıcı hareketinden sonra başlatılır. */
 export function startSelectorMusic() {
-  if (isMuted() || selectorTimer !== null || selectorMusic) return
+  if (isMuted() || selectorTimer !== null || selectorMusic || selectorStarting) return
+  selectorStarting = true
   const generation = ++selectorGeneration
   void unlockAudio().then(() => {
+    if (generation === selectorGeneration) selectorStarting = false
     if (generation !== selectorGeneration || isMuted() || !context || !master || context.state !== 'running') return
     selectorMusic = context.createGain()
     selectorMusic.gain.setValueAtTime(0.0001, context.currentTime)
-    selectorMusic.gain.setTargetAtTime(0.22, context.currentTime, 0.25)
+    selectorMusic.gain.setTargetAtTime(0.34, context.currentTime, 0.25)
     selectorMusic.connect(master)
     selectorNote = 0
     const melody = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 783.99, 698.46]
@@ -107,17 +117,21 @@ export function startSelectorMusic() {
         oscillator.start(now)
         oscillator.stop(now + duration + 0.02)
       }
-      note(melody[selectorNote % melody.length], 'square', 0.035, 0.22)
-      if (selectorNote % 2 === 0) note(bass[Math.floor(selectorNote / 2) % bass.length], 'triangle', 0.025, 0.36)
+      note(melody[selectorNote % melody.length], 'square', 0.055, 0.22)
+      if (selectorNote % 2 === 0) note(bass[Math.floor(selectorNote / 2) % bass.length], 'triangle', 0.035, 0.36)
       selectorNote += 1
       selectorTimer = setTimeout(playNext, 380)
     }
     playNext()
-  }).catch(() => { /* Ses kullanılamadığında seçici sessiz devam eder. */ })
+  }).catch(() => {
+    if (generation === selectorGeneration) selectorStarting = false
+    /* Ses kullanılamadığında seçici sessiz devam eder. */
+  })
 }
 
 export function stopSelectorMusic() {
   selectorGeneration += 1
+  selectorStarting = false
   if (selectorTimer !== null) clearTimeout(selectorTimer)
   selectorTimer = null
   if (selectorMusic && context) {
